@@ -1,10 +1,9 @@
-import { App, Button, Form, Input, Select, theme as antdTheme } from 'antd'
-import { useEffect, useRef, useState } from 'react'
+import { App, Button, Form, Input, theme as antdTheme } from 'antd'
+import { useRef, useState } from 'react'
 import AuthScreen from '@/layouts/AuthLayout'
+import { chinesePhonePattern } from '@/constants/regex'
 import { useInitStore } from '@/stores'
-import { dialCodeOptions } from '@/constants/options'
 import { createFounder } from '@/services/init'
-import { DialCodeOption } from './DialCodeOption'
 
 type InitForm = {
   nickname: string
@@ -30,14 +29,6 @@ export default function InitPage() {
   const summaryRef = useRef<HTMLDivElement>(null)
   const [problems, setProblems] = useState<FormProblem[]>([])
   const [submitting, setSubmitting] = useState(false)
-  const [dialCode, setDialCode] = useState(dialCodeOptions[0].value)
-  const currentDialCode = dialCodeOptions.find((item) => item.value === dialCode) ?? dialCodeOptions[0]
-
-  useEffect(() => {
-    if (form.isFieldTouched('phone')) {
-      void form.validateFields(['phone'])
-    }
-  }, [dialCode, form])
 
   function focusField(name: FieldName) {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -62,7 +53,7 @@ export default function InitPage() {
     try {
       const founder = await createFounder({
         nickname: values.nickname,
-        phone: `${dialCode}${values.phone}`,
+        phone: values.phone,
         password: values.password,
       })
       message.success('初始化完成')
@@ -163,26 +154,12 @@ export default function InitPage() {
               label="手机号"
               rules={[
                 { required: true, message: '请输入手机号' },
-                { pattern: currentDialCode.pattern, message: '请输入正确的手机号' },
+                { pattern: chinesePhonePattern, message: '请输入正确的手机号' },
               ]}
             >
               <Input
-                addonBefore={
-                  <Select
-                    aria-label="区号"
-                    value={dialCode}
-                    onChange={setDialCode}
-                    variant="borderless"
-                    popupMatchSelectWidth={false}
-                    options={dialCodeOptions}
-                    optionRender={(option) => {
-                      const code = dialCodeOptions.find((item) => item.value === option.value)
-                      return code ? <DialCodeOption {...code} /> : option.label
-                    }}
-                  />
-                }
                 placeholder="请输入"
-                maxLength={currentDialCode.maxLength}
+                maxLength={11}
                 autoComplete="tel"
                 inputMode="numeric"
               />
