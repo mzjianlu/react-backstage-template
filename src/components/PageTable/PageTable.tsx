@@ -1,0 +1,305 @@
+import { ReloadOutlined, SettingOutlined } from '@ant-design/icons'
+import { Alert, App, Button, Card, Checkbox, Dropdown, Space, Table, Tooltip, theme as antdTheme } from 'antd'
+import type { TableColumnsType, TableProps } from 'antd'
+import type { Key, ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { SearchForm, type SearchFormProps } from './SearchForm'
+import type { Page, PageRequest } from '@/types/http'
+import { useThemeStore } from '@/stores'
+
+type PageTableProps<T extends object, Q = unknown> = Omit<
+  TableProps<T>,
+  'dataSource' | 'loading' | 'pagination' | 'onChange' | 'size' | 'title' | 'rowSelection'
+> & {
+  request: (params: PageRequest<Q>) => Promise<Page<T>>
+  search?: SearchFormProps<Q>
+  input?: Q
+  title?: ReactNode
+  actions?: ReactNode
+  refresh?: number
+  rowSelection?: Pick<NonNullable<TableProps<T>['rowSelection']>, 'getCheckboxProps'>
+  batchActions?: (ctx: { selectedRowKeys: Key[]; onCleanSelected: () => void }) => ReactNode
+}
+
+function columnKey<T>(col: TableColumnsType<T>[number]) {
+  return String((col as { key?: string; dataIndex?: string }).key ?? (col as { dataIndex?: string }).dataIndex ?? '')
+}
+
+const defaultSize = 20
+
+export default function PageTable<T extends object, Q = unknown>({
+  request,
+  search,
+  input,
+  columns,
+  title,
+  actions,
+  refresh = 0,
+  rowSelection,
+  batchActions,
+  rowKey = 'id',
+  scroll,
+  ...tableProps
+}: PageTableProps<T, Q>) {
+  const { message } = App.useApp()
+  const { token } = antdTheme.useToken()
+  const [current, setCurrent] = useState(1)
+  const [size, setSize] = useState(defaultSize)
+  const [total, setTotal] = useState(0)
+  const [records, setRecords] = useState<T[]>([])
+  const [loading, setLoading] = useState(true)
+  const tableSize = useThemeStore((state) => state.tableSize)
+  const collapsed = useThemeStore((state) => state.collapsed)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [hiddenKeys, setHiddenKeys] = useState<string[]>([])
+  const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([])
+  const [scrollY, setScrollY] = useState<number>()
+  const tableWrapRef = useRef<HTMLDivElement>(null)
+
+  const [trackedInput, setTrackedInput] = useState(input)
+  if (trackedInput !== input) {
+    setTrackedInput(input)
+    setCurrent(1)
+    setSelectedRowKeys([])
+  }
+
+  const [trackedRefresh, setTrackedRefresh] = useState(refresh)
+  if (trackedRefresh !== refresh) {
+    setTrackedRefresh(refresh)
+    setSelectedRowKeys([])
+  }
+
+  const [requestMark, setRequestMark] = useState({
+    current,
+    size,
+    input,
+    reloadKey,
+    refresh,
+    request,
+    message,
+  })
+  if (
+    requestMark.current !== current ||
+    requestMark.size !== size ||
+    requestMark.input !== input ||
+    requestMark.reloadKey !== reloadKey ||
+    requestMark.refresh !== refresh ||
+    requestMark.request !== request ||
+    requestMark.message !== message
+  ) {
+    setRequestMark({ current, size, input, reloadKey, refresh, request, message })
+    setLoading(true)
+  }
+
+  useEffect(() => {
+    let cancelled = false
+    request({ current, size, input })
+      .then((data) => {
+        if (cancelled) return
+        setTotal(data.total)
+        setRecords(data.records ?? [])
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return
+        setRecords([])
+        setTotal(0)
+        message.error(err instanceof Error ? err.message : "加载失败")
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [current, size, input, request, message, reloadKey, refresh])
+
+  useEffect(() => {
+    const el = tableWrapRef.current
+    if (!el) return
+
+    const updateScrollY = () => {
+      const thead = el.querySelector('.ant-table-thead') as HTMLElement | null
+      const pagination = el.querySelector('.ant-table-pagination') as HTMLElement | null
+      const style = getComputedStyle(el)
+      const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0)
+      const headerH = thead?.offsetHeight ?? 39
+      let pageH = 56
+      if (pagination) {
+        const pageStyle = getComputedStyle(pagination)
+        pageH =
+          pagination.offsetHeight +
+          (parseFloat(pageStyle.marginTop) || 0) +
+          (parseFloat(pageStyle.marginBottom) || 0)
+      }
+      const next = Math.floor(el.clientHeight - padY - headerH - pageH)
+      setScrollY(next > 80 ? next : 80)
+    }
+
+    const ro = new ResizeObserver(() => {
+      requestAnimationFrame(updateScrollY)
+    })
+    ro.observe(el)
+    requestAnimationFrame(updateScrollY)
+    return () => ro.disconnect()
+  }, [records.length, selectedRowKeys.length, tableSize, loading])
+
+  const onCleanSelected = () => {
+    setSelectedRowKeys([])
+  }
+
+  const mergedColumns: TableColumnsType<T> = useMemo(
+    () => [
+      {
+        title: "序号",
+        key: 'index',
+        width: 48,
+        render: (_value, _record, index) => index + 1,
+      },
+      ...(columns ?? []),
+    ],
+    [columns],
+  )
+
+  const visibleColumns = useMemo(
+    () => mergedColumns.filter((col) => !hiddenKeys.includes(columnKey(col))),
+    [hiddenKeys, mergedColumns],
+  )
+
+  const scrollX = visibleColumns.every((col) => typeof col.width === 'number')
+    ? visibleColumns.reduce((sum, col) => sum + (col.width as number), 0)
+    : undefined
+
+  const settingItems = mergedColumns
+    .filter((col) => {
+      const key = columnKey(col)
+      return key !== 'index' && key !== 'operations'
+    })
+    .map((col) => {
+      const key = columnKey(col)
+      const label = typeof col.title === 'string' ? col.title : key
+      const checked = !hiddenKeys.includes(key)
+      return {
+        key,
+        label: (
+          <Checkbox
+            checked={checked}
+            onClick={(event) => event.stopPropagation()}
+            onChange={(event) => {
+              setHiddenKeys((keys) => (event.target.checked ? keys.filter((item) => item !== key) : [...keys, key]))
+            }}
+          >
+            {label}
+          </Checkbox>
+        ),
+      }
+    })
+
+  const showSelectionBar = rowSelection && selectedRowKeys.length > 0
+  const batchActionNodes = showSelectionBar && batchActions
+    ? batchActions({ selectedRowKeys, onCleanSelected })
+    : null
+
+  return (
+    <div className={`app-stack h-full min-h-0 overflow-hidden${batchActionNodes != null ? ' pb-14' : ''}`}>
+      {search ? (
+        <Card className="shrink-0" styles={{ body: { padding: 'var(--app-gap, 16px)' } }}>
+          <SearchForm {...search} />
+        </Card>
+      ) : null}
+      <Card
+        className="flex h-full min-h-0 flex-1 flex-col overflow-hidden"
+        classNames={{ body: 'flex min-h-0 flex-1 flex-col overflow-hidden p-0' }}
+      >
+        <div
+          className="app-block-title flex shrink-0 items-center justify-between"
+          style={{ padding: 'var(--app-gap, 16px)' }}
+        >
+          <div>{title}</div>
+          <Space size={8}>
+            {actions}
+            <Tooltip title={"刷新"}>
+              <Button type="text" icon={<ReloadOutlined />} onClick={() => setReloadKey((key) => key + 1)} />
+            </Tooltip>
+            <Dropdown trigger={['click']} menu={{ items: settingItems }}>
+              <Tooltip title={"列设置"}>
+                <Button type="text" icon={<SettingOutlined />} />
+              </Tooltip>
+            </Dropdown>
+          </Space>
+        </div>
+        {showSelectionBar ? (
+          <div className="shrink-0" style={{ paddingInline: 'var(--app-gap, 16px)', paddingTop: 'var(--app-gap, 16px)' }}>
+            <Alert
+              type="info"
+              showIcon
+              title={
+                <>
+                  {"已选择"} <a>{selectedRowKeys.length}</a> {"项"}
+                </>
+              }
+              action={<a onClick={onCleanSelected}>{"取消选择"}</a>}
+            />
+          </div>
+        ) : null}
+        <div
+          ref={tableWrapRef}
+          className="min-h-0 flex-1 overflow-hidden"
+          style={{ padding: 'var(--app-gap, 16px)' }}
+        >
+          <Table<T>
+            {...tableProps}
+            rowKey={rowKey}
+            size={tableSize}
+            columns={visibleColumns}
+            dataSource={records}
+            loading={loading}
+            rowSelection={rowSelection && {
+              ...rowSelection,
+              preserveSelectedRowKeys: true,
+              selectedRowKeys,
+              onChange: setSelectedRowKeys,
+            }}
+            scroll={{
+              ...scroll,
+              x: scroll?.x ?? scrollX,
+              y: scroll?.y ?? scrollY,
+            }}
+            pagination={{
+              current,
+              pageSize: size,
+              total,
+              size: 'small',
+              showSizeChanger: true,
+              showQuickJumper: true,
+              pageSizeOptions: [10, 20, 50, 100],
+              showTotal: (count, range) =>
+                `第 ${range[0]}-${range[1]} 条/总共 ${count} 条`,
+              className: '!my-4',
+            }}
+            onChange={(pagination) => {
+              setCurrent(pagination.current ?? 1)
+              setSize(pagination.pageSize ?? defaultSize)
+            }}
+          />
+        </div>
+      </Card>
+      {batchActionNodes != null ? (
+        <div
+          className="fixed right-0 bottom-0 z-[99] flex h-14 items-center justify-between"
+          style={{
+            left: collapsed ? 64 : 220,
+            paddingInline: 'var(--app-gap, 16px)',
+            background: token.colorBgElevated,
+            borderTop: `1px solid ${token.colorBorderSecondary}`,
+          }}
+        >
+          <div>
+            {"已选择"} <a className="font-semibold">{selectedRowKeys.length}</a>{' '}
+            {"项"}
+          </div>
+          <Space size={8}>{batchActionNodes}</Space>
+        </div>
+      ) : null}
+    </div>
+  )
+}

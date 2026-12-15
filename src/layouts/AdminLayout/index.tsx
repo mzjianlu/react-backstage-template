@@ -1,0 +1,120 @@
+import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons'
+import { Button, Layout, Spin, Tooltip, theme as antdTheme } from 'antd'
+import { useEffect, useState } from 'react'
+import { Outlet } from 'react-router'
+import { DecorationSlot } from '@/theme'
+import { useThemeStore, useUserStore } from '@/stores'
+import { getCurrentUser } from '@/services/user'
+import AppPageHeader from './PageHeader'
+import SideMenu from './SideMenu'
+import ThemeToggle from './ThemeToggle'
+import UserMenu from './UserMenu'
+
+const siderWidth = 220
+const siderCollapsedWidth = 64
+
+export default function AppLayout() {
+  const { token } = antdTheme.useToken()
+  const setUser = useUserStore((state) => state.setUser)
+  const [ready, setReady] = useState(false)
+  const mode = useThemeStore((state) => state.theme)
+  const collapsed = useThemeStore((state) => state.collapsed)
+  const setCollapsed = useThemeStore((state) => state.setCollapsed)
+  const surface = {
+    background: token.colorBgContainer,
+    borderColor: token.colorBorderSecondary,
+    color: token.colorText,
+  }
+
+  useEffect(() => {
+    let cancelled = false
+    getCurrentUser()
+      .then((user) => {
+        if (!cancelled) setUser(user)
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setReady(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [setUser])
+
+  if (!ready) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Spin />
+      </div>
+    )
+  }
+
+  return (
+    <Layout className="h-screen overflow-hidden" style={{ background: token.colorBgLayout }}>
+      <Layout.Sider
+        width={siderWidth}
+        collapsedWidth={siderCollapsedWidth}
+        collapsed={collapsed}
+        trigger={null}
+        theme={mode}
+        className="border-e"
+        style={{ background: surface.background, borderColor: surface.borderColor }}
+      >
+        <div className="flex h-full flex-col">
+          <div
+            className="flex h-12 shrink-0 items-center gap-2 overflow-hidden border-b px-4 font-medium"
+            style={{ borderColor: surface.borderColor, color: surface.color }}
+          >
+            <img src="/favicon.svg" alt="" width={22} height={22} className="shrink-0" />
+            {!collapsed && <span className="truncate">后台模板</span>}
+          </div>
+          <div className="min-h-0 flex-1 overflow-auto">
+            <SideMenu collapsed={collapsed} />
+          </div>
+          <DecorationSlot name="sidebar" className="overflow-hidden" />
+          <div className={`flex border-t ${collapsed ? 'justify-center' : ''}`} style={{ borderColor: surface.borderColor }}>
+            {collapsed ? (
+              <Tooltip title="展开" placement="right">
+                <Button type="text" icon={<MenuUnfoldOutlined />} onClick={() => setCollapsed(false)} />
+              </Tooltip>
+            ) : (
+              <Button type="text" block icon={<MenuFoldOutlined />} onClick={() => setCollapsed(true)}>
+                收起
+              </Button>
+            )}
+          </div>
+        </div>
+      </Layout.Sider>
+      <Layout className="min-h-0 min-w-0" style={{ background: token.colorBgLayout }}>
+        <Layout.Header
+          className="relative flex shrink-0 items-center border-b px-4"
+          style={{ ...surface, height: 48, lineHeight: '48px' }}
+        >
+          <DecorationSlot name="header" className="absolute inset-y-0 left-4 overflow-hidden" style={{ width: 160 }} />
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
+            <UserMenu />
+          </div>
+        </Layout.Header>
+        <Layout.Content
+          className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+          style={{
+            background: token.colorBgLayout,
+            paddingInline: 'var(--app-page-padding, 24px)',
+          }}
+        >
+          <div className="shrink-0">
+            <AppPageHeader />
+          </div>
+          <div className="relative z-[1] min-h-0 flex-1">
+            <DecorationSlot name="page-corner" className="pointer-events-none absolute top-0 right-0 z-10" />
+            <DecorationSlot name="action" className="pointer-events-none absolute right-0 bottom-0 z-10" />
+            <div className="absolute inset-0 z-[1] overflow-auto">
+              <Outlet />
+            </div>
+          </div>
+        </Layout.Content>
+      </Layout>
+    </Layout>
+  )
+}

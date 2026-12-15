@@ -1,0 +1,15 @@
+@layer theme, base, antd, components, utilities;
+
+@import 'tailwindcss';
+@import 'antd/dist/reset.css' layer(base);
+@source not '../mock';
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+}

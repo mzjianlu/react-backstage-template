@@ -1,0 +1,1 @@
+export { chinesePhonePattern } from './phone'

@@ -1,0 +1,93 @@
+import { App, Button, Form, Input, Modal, Select } from 'antd'
+import { useEffect, useState } from 'react'
+import { Permission } from '@/components/Permission'
+import { useUserStore } from '@/stores'
+import { useRoleOptions } from '../useRoleOptions'
+import { updateUser } from '@/services/user'
+import type { UserUpdateRequest, User } from '@/types/user'
+
+/** 行操作：编辑用户。 */
+export function UserEditOperation({ user, onUpdated }: { user: User; onUpdated: () => void }) {
+  const { message } = App.useApp()
+  const currentId = useUserStore((state) => state.user?.id)
+  const [form] = Form.useForm<UserUpdateRequest & { phone: string }>()
+  const [open, setOpen] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const roles = useRoleOptions(open)
+
+  useEffect(() => {
+    if (!open) return
+    form.setFieldsValue({
+      phone: user.phone,
+      nickname: user.nickname,
+      roles: user.role_ids,
+    })
+  }, [form, open, user])
+
+  async function onSubmit(values: UserUpdateRequest) {
+    setSubmitting(true)
+    try {
+      await updateUser({
+        id: user.id,
+        nickname: values.nickname,
+        roles: values.roles,
+      })
+      message.success("更新成功")
+      onUpdated()
+      setOpen(false)
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : "更新用户失败")
+      throw err
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <>
+      <Permission code="user:update">
+        <Button type="link" className="p-0" disabled={user.id === currentId} onClick={() => setOpen(true)}>
+          {"编辑"}
+        </Button>
+      </Permission>
+      <Modal
+        title={"编辑用户"}
+        open={open}
+        confirmLoading={submitting}
+        destroyOnHidden
+        onCancel={() => setOpen(false)}
+        afterClose={() => form.resetFields()}
+        onOk={async () => {
+          const values = await form.validateFields()
+          await onSubmit(values)
+        }}
+      >
+        <Form form={form} layout="vertical" requiredMark={false}>
+          <Form.Item name="phone" label={"手机号"}>
+            <Input disabled />
+          </Form.Item>
+          <Form.Item
+            name="nickname"
+            label={"昵称"}
+            rules={[
+              { required: true, message: "请输入昵称" },
+              { min: 2, max: 5, message: "昵称长度为2-5个字符" },
+            ]}
+          >
+            <Input placeholder={"请输入"} maxLength={5} allowClear />
+          </Form.Item>
+          <Form.Item name="roles" label={"角色"}>
+            <Select
+              placeholder={"请选择"}
+              allowClear
+              showSearch
+              mode="multiple"
+              optionFilterProp="label"
+              options={roles}
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
+    </>
+  )
+}

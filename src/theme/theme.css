@@ -1,0 +1,131 @@
+/* 首屏回退，与亮色 / 暗色算法的 colorBgLayout 一致。进入应用后由主题种子覆盖。 */
+html {
+  background-color: #f5f5f5;
+}
+
+html.dark {
+  background-color: #000;
+}
+
+/* 标题和内容分开：标题 16px 中等字重，底部分割线，内容在线下方，间距都是 --app-gap。 */
+.app-page-title {
+  padding-block: var(--app-gap, 16px);
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+
+.app-page-title .ant-breadcrumb li:last-child {
+  color: var(--ant-color-text);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.app-block-title {
+  margin: 0;
+  padding-bottom: var(--app-gap, 16px);
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+  color: var(--ant-color-text);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.app-block-body {
+  padding-top: var(--app-gap, 16px);
+}
+
+.app-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-gap, 16px);
+}
+
+.theme-toggle {
+  color: inherit;
+}
+
+.theme-toggle__moon > circle {
+  transition: transform 0.5s cubic-bezier(0, 0, 0.3, 1);
+}
+
+.theme-toggle__sun {
+  fill: currentColor;
+  stroke: none;
+  transform-origin: center;
+  transition: transform 1.6s cubic-bezier(0.25, 0, 0.2, 1);
+}
+
+.theme-toggle__sun-beams {
+  stroke: currentColor;
+  stroke-width: 2px;
+  transform-origin: center;
+  transition:
+    transform 1.6s cubic-bezier(0.5, 1.5, 0.75, 1.25),
+    opacity 0.6s cubic-bezier(0.25, 0, 0.3, 1);
+}
+
+.theme-toggle.is-light .theme-toggle__sun {
+  transform: scale(0.5);
+}
+
+.theme-toggle.is-light .theme-toggle__sun-beams {
+  transform: rotate(90deg);
+}
+
+.theme-toggle.is-dark .theme-toggle__moon > circle {
+  transform: translateX(-20px);
+}
+
+.theme-toggle.is-dark .theme-toggle__sun-beams {
+  opacity: 0;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* 暗切亮：新画面从点击处展开，第一帧就是半径 0，避免整页白屏。 */
+html:not(.dark)::view-transition-new(root) {
+  z-index: 2147483646;
+  animation: theme-circle-in 450ms ease-in both;
+}
+
+/* 亮切暗：旧画面从点击处收起，露出下面的暗色快照。 */
+html.dark::view-transition-old(root) {
+  z-index: 2147483646;
+  animation: theme-circle-out 450ms ease-in both;
+}
+
+@keyframes theme-circle-in {
+  from {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+  }
+  to {
+    clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y));
+  }
+}
+
+.user-menu-account.ant-dropdown-menu-item,
+.user-menu-account.ant-dropdown-menu-item:hover,
+.user-menu-account.ant-dropdown-menu-item-active {
+  background: transparent;
+  cursor: default;
+}
+
+@keyframes theme-circle-out {
+  from {
+    clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y));
+  }
+  to {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+  }
+}

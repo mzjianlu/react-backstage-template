@@ -1,0 +1,5 @@
+export { ThemeProvider, useTheme } from './provider'
+export { DecorationSlot } from './slots'
+export { registerTheme, unregisterTheme, listThemes } from './registry'
+export type { DecorationProps, DecorationSlotName, ThemeDefinition, ThemeModule, ThemeMode } from './themes'
+export type { ThemePreference } from './preference'

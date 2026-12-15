@@ -1,0 +1,107 @@
+import { MenuType, type Menu } from '@/types/menu'
+
+/** 目录只做分组，菜单项对应页面路由；按钮按 permission code 一项，不进侧栏。 */
+export const menus: Menu[] = [
+  {
+    id: 'system',
+    parent_id: '0',
+    name: '系统管理',
+    type: MenuType.Directory,
+    path: '/system',
+    sort: 1,
+    children: [
+      {
+        id: 'system-users',
+        parent_id: 'system',
+        name: '用户管理',
+        type: MenuType.Menu,
+        path: '/system/users',
+        sort: 1,
+        children: [
+          {
+            id: 'system-users-create',
+            parent_id: 'system-users',
+            name: '创建用户',
+            type: MenuType.Button,
+            path: '/system/users/create',
+            sort: 1,
+          },
+          {
+            id: 'system-users-delete',
+            parent_id: 'system-users',
+            name: '删除用户',
+            type: MenuType.Button,
+            path: '/system/users/delete',
+            sort: 2,
+          },
+          {
+            id: 'system-users-update',
+            parent_id: 'system-users',
+            name: '更新用户',
+            type: MenuType.Button,
+            path: '/system/users/update',
+            sort: 3,
+          },
+          {
+            id: 'system-users-get',
+            parent_id: 'system-users',
+            name: '查询用户',
+            type: MenuType.Button,
+            path: '/system/users/get',
+            sort: 4,
+          },
+        ],
+      },
+      {
+        id: 'system-roles',
+        parent_id: 'system',
+        name: '角色管理',
+        type: MenuType.Menu,
+        path: '/system/roles',
+        sort: 2,
+        children: [
+          {
+            id: 'system-roles-create',
+            parent_id: 'system-roles',
+            name: '创建角色',
+            type: MenuType.Button,
+            path: '/system/roles/create',
+            sort: 1,
+          },
+          {
+            id: 'system-roles-delete',
+            parent_id: 'system-roles',
+            name: '删除角色',
+            type: MenuType.Button,
+            path: '/system/roles/delete',
+            sort: 2,
+          },
+          {
+            id: 'system-roles-update',
+            parent_id: 'system-roles',
+            name: '更新角色',
+            type: MenuType.Button,
+            path: '/system/roles/update',
+            sort: 3,
+          },
+          {
+            id: 'system-roles-get',
+            parent_id: 'system-roles',
+            name: '查询角色',
+            type: MenuType.Button,
+            path: '/system/roles/get',
+            sort: 4,
+          },
+        ],
+      },
+      {
+        id: 'system-settings',
+        parent_id: 'system',
+        name: '设置',
+        type: MenuType.Menu,
+        path: '/system/settings',
+        sort: 3,
+      },
+    ],
+  },
+]

@@ -1,0 +1,67 @@
+import type { MenuType } from '@/types/menu'
+import type { Founder, Status } from '@/constants/enums'
+
+export interface UserPageQuery {
+  nickname?: string
+  phone?: string
+  roles?: string[]
+  status?: Status
+}
+
+export interface UserCreateRequest {
+  phone: string
+  nickname: string
+  roles?: string[]
+}
+
+export interface UserDeleteRequest {
+  id: string
+}
+
+export interface UserBulkDeleteRequest {
+  ids: string[]
+}
+
+export interface UserUpdateRequest {
+  id: string
+  nickname: string
+  roles?: string[]
+}
+
+export interface UserProfileRequest {
+  nickname: string
+  phone: string
+}
+
+export interface UserPasswordRequest {
+  old_password: string
+  new_password: string
+  confirm_password: string
+}
+
+export interface UserSwitchRequest {
+  id: string
+  status: Status
+}
+
+export interface UserMenu {
+  name: string
+  type: MenuType
+  path: string
+  sort: number
+}
+
+/** roles 为角色编码。 */
+export interface User {
+  id: string
+  nickname: string
+  phone: string
+  avatar: string
+  roles: string[]
+  role_ids: string[]
+  menus: UserMenu[]
+  permission_codes: string[]
+  status: Status
+  founder: Founder
+  created_at: string
+}
