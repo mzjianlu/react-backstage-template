@@ -1,13 +1,12 @@
 import { App, Button } from 'antd'
 import { Permission } from '@/components/Permission'
-import { useUserStore } from '@/stores'
+import { Founder } from '@/constants/enums'
 import { bulkDeleteUser, deleteUser } from '@/services/user'
 import type { User } from '@/types/user'
 
 /** 行操作：删除单个用户。 */
 export function UserDeleteOperation({ user, onDeleted }: { user: User; onDeleted: () => void }) {
   const { message, modal } = App.useApp()
-  const currentId = useUserStore((state) => state.user?.id)
 
   return (
     <Permission code="user:delete">
@@ -15,7 +14,7 @@ export function UserDeleteOperation({ user, onDeleted }: { user: User; onDeleted
         type="link"
         danger
         className="p-0"
-        disabled={user.id === currentId}
+        disabled={user.founder === Founder.Yes}
         onClick={() => {
           modal.confirm({
             title: "删除用户",

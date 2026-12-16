@@ -1,6 +1,6 @@
 import { Permission } from '@/components/Permission'
 import { StatusSwitch } from '@/components/PageTable'
-import { Status, statusText } from '@/constants/enums'
+import { Founder, Status, statusText } from '@/constants/enums'
 import { Space } from 'antd'
 import type { TableColumnsType } from 'antd'
 import type { User } from '@/types/user'
@@ -29,6 +29,7 @@ export function userColumns(
         <Permission code="user:update" fallback={statusText(status)}>
           <StatusSwitch
             value={status}
+            disabled={record.founder === Founder.Yes}
             onChange={(next) => onSwitch(record.id, next)}
           />
         </Permission>

@@ -25,6 +25,7 @@ export interface UserBulkDeleteRequest {
 export interface UserUpdateRequest {
   id: string
   nickname: string
+  phone: string
   roles?: string[]
 }
 

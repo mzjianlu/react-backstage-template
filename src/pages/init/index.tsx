@@ -8,8 +8,6 @@ import { createFounder } from '@/services/init'
 type InitForm = {
   nickname: string
   phone: string
-  password: string
-  confirm: string
 }
 
 type FieldName = keyof InitForm
@@ -19,7 +17,7 @@ type FormProblem = {
   message: string
 }
 
-const steps = ['填写昵称、手机号和密码', '完成后登录后台']
+const steps = ['填写昵称和手机号', '完成后登录后台']
 
 export default function InitPage() {
   const { token } = antdTheme.useToken()
@@ -51,14 +49,13 @@ export default function InitPage() {
   async function onFinish(values: InitForm) {
     setSubmitting(true)
     try {
-      const founder = await createFounder({
-        nickname: values.nickname,
+      await createFounder({
         phone: values.phone,
-        password: values.password,
+        nickname: values.nickname,
       })
       message.success('初始化完成')
       setProblems([])
-      setFounder(founder)
+      setFounder()
     } catch (err) {
       message.error(err instanceof Error ? err.message : '初始化失败')
     } finally {
@@ -163,34 +160,6 @@ export default function InitPage() {
                 autoComplete="tel"
                 inputMode="numeric"
               />
-            </Form.Item>
-            <Form.Item
-              name="password"
-              label="密码"
-              rules={[
-                { required: true, message: '请输入密码' },
-                { max: 64, message: '密码不能超过64个字符' },
-              ]}
-            >
-              <Input.Password placeholder="请输入" maxLength={64} autoComplete="new-password" />
-            </Form.Item>
-            <Form.Item
-              name="confirm"
-              label="确认密码"
-              dependencies={['password']}
-              rules={[
-                { required: true, message: '请再次输入密码' },
-                ({ getFieldValue }) => ({
-                  validator(_, value) {
-                    if (!value || getFieldValue('password') === value) {
-                      return Promise.resolve()
-                    }
-                    return Promise.reject(new Error('两次输入的密码不一致'))
-                  },
-                }),
-              ]}
-            >
-              <Input.Password placeholder="请输入" maxLength={64} autoComplete="new-password" />
             </Form.Item>
             <Button type="primary" htmlType="submit" block className="min-h-11" loading={submitting}>
               完成

@@ -1,8 +1,7 @@
 import { App, Input, Select } from 'antd'
 import { useMemo, useState } from 'react'
 import { PageTable, SearchField } from '@/components/PageTable'
-import { Status, statusOptions } from '@/constants/enums'
-import { useUserStore } from '@/stores'
+import { Founder, Status, statusOptions } from '@/constants/enums'
 import { getUserPage, switchUserStatus } from '@/services/user'
 import type { UserPageQuery, User } from '@/types/user'
 import { UserCreateAction } from './components/CreateUserModal'
@@ -12,7 +11,6 @@ import { useRoleOptions } from './useRoleOptions'
 
 export default function UserPage() {
   const { message } = App.useApp()
-  const currentId = useUserStore((state) => state.user?.id)
   const [input, setInput] = useState<UserPageQuery>()
   const [refresh, setRefresh] = useState(0)
   const reload = () => setRefresh((n) => n + 1)
@@ -68,7 +66,7 @@ export default function UserPage() {
       }}
       rowSelection={{
         getCheckboxProps: (record) => ({
-          disabled: record.id === currentId,
+          disabled: record.founder === Founder.Yes,
         }),
       }}
       batchActions={({ selectedRowKeys, onCleanSelected }) => (

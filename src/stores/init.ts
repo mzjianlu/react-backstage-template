@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import { getFounder } from '@/services/init'
-import type { Founder } from '@/types/init'
+import { Founder } from '@/constants/enums'
+import { getInitStatus } from '@/services/init'
 
 type InitStatus = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -8,7 +8,7 @@ interface InitState {
   status: InitStatus
   founder: Founder | null
   load: () => Promise<void>
-  setFounder: (founder: Founder) => void
+  setFounder: () => void
 }
 
 export const useInitStore = create<InitState>((set, get) => ({
@@ -21,13 +21,13 @@ export const useInitStore = create<InitState>((set, get) => ({
     }
     set({ status: 'loading' })
     try {
-      const founder = await getFounder()
-      set({ founder: founder ?? null, status: 'ready' })
+      const founder = await getInitStatus()
+      set({ founder, status: 'ready' })
     } catch {
       set({ status: 'error' })
     }
   },
-  setFounder(founder) {
-    set({ founder, status: 'ready' })
+  setFounder() {
+    set({ founder: Founder.Yes, status: 'ready' })
   },
 }))

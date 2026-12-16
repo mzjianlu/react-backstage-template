@@ -1,6 +1,7 @@
 import { Spin } from 'antd'
 import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
+import { Founder } from '@/constants/enums'
 import { useInitStore, useTokenStore } from '@/stores'
 import { ServerError } from '@/pages/error'
 
@@ -28,10 +29,11 @@ export default function AppGate() {
   }
 
   const onInit = location.pathname === '/init'
-  if (!founder && !onInit) {
+  const initialized = founder === Founder.Yes
+  if (!initialized && !onInit) {
     return <Navigate to="/init" replace />
   }
-  if (founder && onInit) {
+  if (initialized && onInit) {
     return <Navigate to={token ? '/' : '/login'} replace />
   }
   return <Outlet />

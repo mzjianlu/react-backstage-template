@@ -84,7 +84,7 @@ export default function BasicPage() {
         </Form.Item>
       </Form>
       <div>
-        <h2 className="app-block-title">头像</h2>
+        <h2 className="app-block-title" style={{ borderBottom: 'none' }}>头像</h2>
         <div className="app-block-body inline-flex flex-col items-center" style={{ gap: 'var(--app-gap, 16px)' }}>
           <UserAvatar round size={144} src={user?.avatar} name={user?.nickname} />
           <Permission code="user:update">

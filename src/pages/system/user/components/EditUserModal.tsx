@@ -1,7 +1,8 @@
 import { App, Button, Form, Input, Modal, Select } from 'antd'
 import { useEffect, useState } from 'react'
 import { Permission } from '@/components/Permission'
-import { useUserStore } from '@/stores'
+import { Founder } from '@/constants/enums'
+import { chinesePhonePattern } from '@/constants/regex'
 import { useRoleOptions } from '../useRoleOptions'
 import { updateUser } from '@/services/user'
 import type { UserUpdateRequest, User } from '@/types/user'
@@ -9,8 +10,7 @@ import type { UserUpdateRequest, User } from '@/types/user'
 /** 行操作：编辑用户。 */
 export function UserEditOperation({ user, onUpdated }: { user: User; onUpdated: () => void }) {
   const { message } = App.useApp()
-  const currentId = useUserStore((state) => state.user?.id)
-  const [form] = Form.useForm<UserUpdateRequest & { phone: string }>()
+  const [form] = Form.useForm<Omit<UserUpdateRequest, 'id'>>()
   const [open, setOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const roles = useRoleOptions(open)
@@ -24,12 +24,13 @@ export function UserEditOperation({ user, onUpdated }: { user: User; onUpdated: 
     })
   }, [form, open, user])
 
-  async function onSubmit(values: UserUpdateRequest) {
+  async function onSubmit(values: Omit<UserUpdateRequest, 'id'>) {
     setSubmitting(true)
     try {
       await updateUser({
         id: user.id,
         nickname: values.nickname,
+        phone: values.phone,
         roles: values.roles,
       })
       message.success("更新成功")
@@ -46,7 +47,7 @@ export function UserEditOperation({ user, onUpdated }: { user: User; onUpdated: 
   return (
     <>
       <Permission code="user:update">
-        <Button type="link" className="p-0" disabled={user.id === currentId} onClick={() => setOpen(true)}>
+        <Button type="link" className="p-0" disabled={user.founder === Founder.Yes} onClick={() => setOpen(true)}>
           {"编辑"}
         </Button>
       </Permission>
@@ -63,9 +64,6 @@ export function UserEditOperation({ user, onUpdated }: { user: User; onUpdated: 
         }}
       >
         <Form form={form} layout="vertical" requiredMark={false}>
-          <Form.Item name="phone" label={"手机号"}>
-            <Input disabled />
-          </Form.Item>
           <Form.Item
             name="nickname"
             label={"昵称"}
@@ -75,6 +73,16 @@ export function UserEditOperation({ user, onUpdated }: { user: User; onUpdated: 
             ]}
           >
             <Input placeholder={"请输入"} maxLength={5} allowClear />
+          </Form.Item>
+          <Form.Item
+            name="phone"
+            label={"手机号"}
+            rules={[
+              { required: true, message: "请输入手机号" },
+              { pattern: chinesePhonePattern, message: "手机号格式不正确" },
+            ]}
+          >
+            <Input placeholder={"请输入"} maxLength={11} allowClear />
           </Form.Item>
           <Form.Item name="roles" label={"角色"}>
             <Select

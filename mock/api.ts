@@ -62,7 +62,7 @@ function initialize(phone: string, nickname: string) {
 if (import.meta.env.VITE_MOCK_EMPTY !== '1') initialize('13800000001', '演示管理员')
 
 function founderDto({ id, nickname, phone, avatar }: Account) {
-  return { id, nickname, phone, avatar }
+  return { id, nickname, phone, extra: avatar ? { avatar } : {} }
 }
 
 function userDto(user: Account): User {
@@ -100,9 +100,9 @@ export async function handle(req: Request) {
   const fail = (message: string, status = 200) => reply(null, message, status)
   const body = req.body && route !== 'POST /file/chunk' ? await req.json() : {}
   const founder = users.find(u => u.founder)
-  if (route === 'GET /init') return reply(founder && founderDto(founder))
+  if (route === 'GET /init/status') return reply(founder ? 1 : 0)
   if (route === 'POST /init') {
-    if (founder) return fail('已初始化')
+    if (founder) return fail('已完成初始化')
     return reply(founderDto(initialize(body.phone, body.nickname)))
   }
   if (route === 'POST /login') {
@@ -195,9 +195,11 @@ export async function handle(req: Request) {
     case 'PUT /user':
     case 'POST /user/switch': {
       const user = users.find(u => u.id === body.id)
-      if (!user || user === current) return fail('不能修改此用户')
+      if (!user || user.founder) return fail('不能修改此用户')
       if (route === 'PUT /user') {
+        if (users.some(u => u.phone === body.phone && u.id !== user.id)) return fail('手机号已存在')
         user.nickname = body.nickname
+        user.phone = body.phone
         user.role_ids = body.roles ?? []
       } else user.status = body.status
       return reply()
@@ -227,7 +229,7 @@ export async function handle(req: Request) {
     case 'DELETE /role/bulk': {
       const ids: string[] = body.ids ?? [body.id]
       const deletingRole = route.startsWith('DELETE /role')
-      if (ids.includes(deletingRole ? adminId : current.id) || (!deletingRole && founder && ids.includes(founder.id))) return fail('不能删除该项')
+      if (deletingRole ? ids.includes(adminId) : founder && ids.includes(founder.id)) return fail('不能删除该项')
       const list = deletingRole ? roles : users
       for (const id of ids) {
         const index = list.findIndex(item => item.id === id)
