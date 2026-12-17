@@ -23,6 +23,7 @@
 ## 页面接入
 
 - 标准分页列表优先使用 `src/components/PageTable/`，沿用现有搜索、分页和刷新机制。
+- 单元格文本缩略在列 `render` 里用 [EllipsisTooltip](src/components/PageTable/EllipsisTooltip.tsx) 包裹，并设置 `ellipsis: { showTitle: false }`。不要使用省略后的默认 `title`，也不要在 `PageTable` 里统一改列。内容为空时组件默认显示 `-`，其他占位通过 `empty` 传入。
 - 新增受控页面时核对 `src/router/menus.ts` 和 `src/router/routes.tsx`。页面访问按用户菜单路径判断，操作显隐使用 `src/components/Permission.tsx` 和权限码。不要将受控页面加入本地免裁剪菜单。
 
 ## 验证

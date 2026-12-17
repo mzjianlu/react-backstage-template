@@ -1,5 +1,5 @@
 import { Permission } from '@/components/Permission'
-import { StatusSwitch } from '@/components/PageTable'
+import { EllipsisTooltip, StatusSwitch } from '@/components/PageTable'
 import { Status, statusText } from '@/constants/enums'
 import { isAdminRole } from '@/utils/admin'
 import { Space } from 'antd'
@@ -14,9 +14,27 @@ export function roleColumns(
   onUpdated: () => void,
 ): TableColumnsType<Role> {
   return [
-    { title: "角色名称", dataIndex: 'name', key: 'name', ellipsis: true },
-    { title: "角色编码", dataIndex: 'code', key: 'code', ellipsis: true },
-    { title: "描述", dataIndex: 'description', key: 'description', ellipsis: true },
+    {
+      title: "角色名称",
+      dataIndex: 'name',
+      key: 'name',
+      ellipsis: { showTitle: false },
+      render: (name: string) => <EllipsisTooltip>{name}</EllipsisTooltip>,
+    },
+    {
+      title: "角色编码",
+      dataIndex: 'code',
+      key: 'code',
+      ellipsis: { showTitle: false },
+      render: (code: string) => <EllipsisTooltip>{code}</EllipsisTooltip>,
+    },
+    {
+      title: "描述",
+      dataIndex: 'description',
+      key: 'description',
+      ellipsis: { showTitle: false },
+      render: (description: string) => <EllipsisTooltip>{description}</EllipsisTooltip>,
+    },
     {
       title: "状态",
       dataIndex: 'status',

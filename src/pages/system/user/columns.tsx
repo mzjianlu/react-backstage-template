@@ -1,5 +1,5 @@
 import { Permission } from '@/components/Permission'
-import { StatusSwitch } from '@/components/PageTable'
+import { EllipsisTooltip, StatusSwitch } from '@/components/PageTable'
 import { Founder, Status, statusText } from '@/constants/enums'
 import { Space } from 'antd'
 import type { TableColumnsType } from 'antd'
@@ -13,13 +13,21 @@ export function userColumns(
 ): TableColumnsType<User> {
   return [
     { title: "手机号", dataIndex: 'phone', key: 'phone' },
-    { title: "昵称", dataIndex: 'nickname', key: 'nickname', ellipsis: true },
+    {
+      title: "昵称",
+      dataIndex: 'nickname',
+      key: 'nickname',
+      ellipsis: { showTitle: false },
+      render: (nickname: string) => <EllipsisTooltip>{nickname}</EllipsisTooltip>,
+    },
     {
       title: "角色",
       dataIndex: 'roles',
       key: 'roles',
-      ellipsis: true,
-      render: (roles: User['roles']) => (roles?.length ? roles.join('、') : '—'),
+      ellipsis: { showTitle: false },
+      render: (roles: User['roles']) => (
+        <EllipsisTooltip>{roles?.join('、')}</EllipsisTooltip>
+      ),
     },
     {
       title: "状态",
