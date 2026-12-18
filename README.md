@@ -40,15 +40,15 @@ npx pnpm dev:mock
 | 需求 | 最小改动范围 | 位置 |
 | --- | --- | --- |
 | 新增一个可选主色 | 一条色值配置 | [accents.ts](src/theme/accents.ts) |
-| 改容器背景、文字、圆角 | Ant Design Token，如 `colorBgContainer`、`colorText`、`borderRadius` | [默认主题](src/theme/themes/default.ts) |
-| 只改一类控件，如菜单项高度 | 该主题的 `antdTheme(mode).components.Menu.itemHeight` | [默认主题的 Menu 配置](src/theme/themes/default.ts) |
+| 改容器背景、文字、圆角 | Ant Design Token，如 `colorBgContainer`、`colorText`、`borderRadius` | [汤圆主题](src/theme/themes/tangyuan.ts) |
+| 只改一类控件，如菜单项高度 | 该主题的 `antdTheme(mode).components.Menu.itemHeight` | [汤圆主题的 Menu 配置](src/theme/themes/tangyuan.ts) |
 | 改页面留白、区块间距、自定义面板圆角 | `cssVariables(mode)` 中的 `--app-page-padding`、`--app-gap`、`--app-radius` | [主题定义](src/theme/themes/)和[公共样式](src/theme/theme.css) |
 | 增加页头彩灯等局部装饰 | 一个装饰组件和对应插槽 | [DecorationSlot](src/theme/slots.tsx) |
 | 侧栏导航改为顶部导航 | 后台布局和导航结构 | [AdminLayout](src/layouts/AdminLayout/index.tsx) |
 
 ### 样式怎样传到页面
 
-[ThemeProvider](src/theme/provider.tsx) 按保存的主题 id 加载主题。未注册的 id 回退到 `default`。[App.tsx](src/App.tsx) 把当前明暗模式对应的配置交给 Ant Design 的 `ConfigProvider`，[surface.ts](src/theme/surface.ts) 把 CSS 变量和可选样式表写入文档。用户主色会覆盖 `colorPrimary`、`colorInfo` 和 `--app-accent`。
+[ThemeProvider](src/theme/provider.tsx) 按保存的主题 id 加载主题。唯一内置主题为汤圆，旧版或未注册的 id 回退到 `tangyuan`。[App.tsx](src/App.tsx) 把当前明暗模式对应的配置交给 Ant Design 的 `ConfigProvider`，[surface.ts](src/theme/surface.ts) 把 CSS 变量和可选样式表写入文档。用户主色会覆盖 `colorPrimary`、`colorInfo` 和 `--app-accent`。
 
 Ant Design 控件继承配置。自定义区域参考[控制台](src/pages/console/index.tsx)，读取有明确用途的颜色和尺寸，避免按主题 ID 分支。
 
@@ -76,7 +76,7 @@ function Panel() {
 
 ### 新增一种主题
 
-1. 在 [src/theme/themes/](src/theme/themes/) 内按 [ThemeDefinition](src/theme/themes/types.ts) 定义主题，并保留自己的 `id`。简单风格参考 [default.ts](src/theme/themes/default.ts)。仅引用主题包内文件和外部依赖。
+1. 在 [src/theme/themes/](src/theme/themes/) 内按 [ThemeDefinition](src/theme/themes/types.ts) 定义主题，并保留自己的 `id`。简单风格参考 [tangyuan.ts](src/theme/themes/tangyuan.ts)。仅引用主题包内文件和外部依赖。
 2. 在 [builtinThemes](src/theme/themes/index.ts) 增加同一 ID 的条目，用 `load` 按需导入。设置页不展示主题风格，已保存的主题 id 会在进入应用时恢复。
 3. 登录后打开 [Mock 主题设置](http://127.0.0.1:5174/system/settings/theme)，切换主色和顶栏明暗模式。刷新确认偏好保留。
 

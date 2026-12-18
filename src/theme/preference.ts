@@ -1,3 +1,4 @@
+import { builtinThemeId } from './themes'
 import { defaultAccent, normalizeAccent } from './accents'
 
 export interface ThemePreference {
@@ -5,12 +6,13 @@ export interface ThemePreference {
   decorations: boolean
   motion: boolean
   accent: string
+  accents?: Record<string, string>
 }
 
 export const themePreferenceKey = 'theme-preference'
 
 export const defaultPreference: ThemePreference = {
-  themeId: 'default',
+  themeId: builtinThemeId,
   decorations: true,
   motion: true,
   accent: defaultAccent,
@@ -26,6 +28,7 @@ export function readThemePreference(): ThemePreference {
       decorations: parsed.decorations !== false,
       motion: parsed.motion !== false,
       accent: normalizeAccent(parsed.accent),
+      accents: parsed.accents,
     }
   } catch {
     return defaultPreference

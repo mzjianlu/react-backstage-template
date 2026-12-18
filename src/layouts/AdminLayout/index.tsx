@@ -5,20 +5,30 @@ import { Outlet } from 'react-router'
 import { DecorationSlot } from '@/theme'
 import { useThemeStore, useUserStore } from '@/stores'
 import { getCurrentUser } from '@/services/user'
+import WorkspaceTabs from './WorkspaceTabs'
 import AppPageHeader from './PageHeader'
 import SideMenu from './SideMenu'
 import ThemeToggle from './ThemeToggle'
 import UserMenu from './UserMenu'
 
-const siderWidth = 220
 const siderCollapsedWidth = 64
 
 export default function AppLayout() {
+  const siderWidth = 192
   const { token } = antdTheme.useToken()
   const setUser = useUserStore((state) => state.setUser)
   const [ready, setReady] = useState(false)
   const mode = useThemeStore((state) => state.theme)
-  const collapsed = useThemeStore((state) => state.collapsed)
+  const savedCollapsed = useThemeStore((state) => state.collapsed)
+  const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 760px)').matches)
+  const collapsed = narrow || savedCollapsed
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 760px)')
+    const update = () => setNarrow(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
   const setCollapsed = useThemeStore((state) => state.setCollapsed)
   const surface = {
     background: token.colorBgContainer,
@@ -57,22 +67,22 @@ export default function AppLayout() {
         collapsed={collapsed}
         trigger={null}
         theme={mode}
-        className="border-e"
+        className="app-sidebar border-e"
         style={{ background: surface.background, borderColor: surface.borderColor }}
       >
         <div className="flex h-full flex-col">
           <div
-            className="flex h-12 shrink-0 items-center gap-2 overflow-hidden border-b px-4 font-medium"
+            className="app-brand flex h-12 shrink-0 items-center gap-2 overflow-hidden border-b px-4 font-medium"
             style={{ borderColor: surface.borderColor, color: surface.color }}
           >
-            <img src="/favicon.svg" alt="" width={22} height={22} className="shrink-0" />
-            {!collapsed && <span className="truncate">后台模板</span>}
+            <span className="app-brand-mark" aria-hidden="true" />
+            {!collapsed && <span className="truncate">汤圆</span>}
           </div>
           <div className="min-h-0 flex-1 overflow-auto">
             <SideMenu collapsed={collapsed} />
           </div>
           <DecorationSlot name="sidebar" className="overflow-hidden" />
-          <div className={`flex border-t ${collapsed ? 'justify-center' : ''}`} style={{ borderColor: surface.borderColor }}>
+          <div hidden={narrow} className={`app-fold flex border-t ${collapsed ? 'justify-center' : ''}`} style={{ borderColor: surface.borderColor }}>
             {collapsed ? (
               <Tooltip title="展开" placement="right">
                 <Button type="text" icon={<MenuUnfoldOutlined />} onClick={() => setCollapsed(false)} />
@@ -85,12 +95,13 @@ export default function AppLayout() {
           </div>
         </div>
       </Layout.Sider>
-      <Layout className="min-h-0 min-w-0" style={{ background: token.colorBgLayout }}>
+      <Layout className="app-workspace min-h-0 min-w-0" style={{ background: token.colorBgLayout }}>
         <Layout.Header
           className="relative flex shrink-0 items-center border-b px-4"
           style={{ ...surface, height: 48, lineHeight: '48px' }}
         >
           <DecorationSlot name="header" className="absolute inset-y-0 left-4 overflow-hidden" style={{ width: 160 }} />
+          <AppPageHeader />
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />
             <UserMenu />
@@ -104,12 +115,12 @@ export default function AppLayout() {
           }}
         >
           <div className="shrink-0">
-            <AppPageHeader />
+            <WorkspaceTabs />
           </div>
           <div className="relative z-[1] min-h-0 flex-1">
             <DecorationSlot name="page-corner" className="pointer-events-none absolute top-0 right-0 z-10" />
             <DecorationSlot name="action" className="pointer-events-none absolute right-0 bottom-0 z-10" />
-            <div className="absolute inset-0 z-[1] overflow-auto">
+            <div className="app-page-scroll absolute inset-0 z-[1] overflow-auto">
               <Outlet />
             </div>
           </div>

@@ -55,6 +55,7 @@ export function roleColumns(
       title: "创建时间",
       dataIndex: 'created_at',
       key: 'created_at',
+      className: 'app-numeric',
       render: (value: string) => <EmptyText>{value}</EmptyText>,
     },
     {

@@ -14,7 +14,7 @@ export function userColumns(
   onUpdated: () => void,
 ): TableColumnsType<User> {
   return [
-    { title: "手机号", dataIndex: 'phone', key: 'phone' },
+    { title: "手机号", dataIndex: 'phone', key: 'phone', className: 'app-numeric' },
     {
       title: "昵称",
       dataIndex: 'nickname',
@@ -49,6 +49,7 @@ export function userColumns(
       title: "创建时间",
       dataIndex: 'created_at',
       key: 'created_at',
+      className: 'app-numeric',
       render: (value: string) => <EmptyText>{value}</EmptyText>,
     },
     {

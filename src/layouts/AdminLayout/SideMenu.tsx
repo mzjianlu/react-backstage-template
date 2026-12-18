@@ -123,7 +123,7 @@ export default function SideMenu({ collapsed }: { collapsed: boolean }) {
       theme={theme}
       inlineCollapsed={collapsed}
       selectedKeys={[selected]}
-      openKeys={collapsed ? [] : openKeys}
+      openKeys={collapsed ? undefined : openKeys}
       onOpenChange={onOpenChange}
       items={toItems(menus)}
       className="h-full border-e-0"

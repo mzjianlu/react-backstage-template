@@ -57,10 +57,11 @@ export default function UserMenu() {
     >
       <Button
         type="text"
-        shape="circle"
         aria-label={"用户菜单"}
         icon={<UserAvatar round size={28} src={user?.avatar} name={user?.nickname} />}
-      />
+      >
+        <span className="hidden max-w-28 truncate sm:inline">{user?.nickname}</span>
+      </Button>
     </Dropdown>
   )
 }

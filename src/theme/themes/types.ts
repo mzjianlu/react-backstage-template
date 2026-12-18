@@ -15,7 +15,8 @@ export interface ThemeDefinition {
   description: string
   version: string
   preview: string
-  antdTheme: (mode: ThemeMode) => ThemeConfig
+  accent?: (mode: ThemeMode) => string
+  antdTheme: (mode: ThemeMode, accent?: string) => ThemeConfig
   cssVariables: (mode: ThemeMode) => Record<string, string>
   decorations?: Partial<Record<DecorationSlotName, ComponentType<DecorationProps>>>
   stylesheet?: string

@@ -26,7 +26,7 @@ export default function App() {
 function ThemedShell() {
   const mode = useThemeStore((state) => state.theme)
   const { current, accent } = useTheme()
-  const theme = current.antdTheme(mode)
+  const theme = current.antdTheme(mode, accent)
 
   return (
     <ConfigProvider

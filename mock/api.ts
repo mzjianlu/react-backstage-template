@@ -1,246 +1,534 @@
-import { menus } from '@/router/menus'
-import { MenuType, type Menu } from '@/types/menu'
-import type { Role, RolePageQuery } from '@/types/role'
-import type { User, UserPageQuery } from '@/types/user'
-import type { PageRequest } from '@/types/http'
+import { menus } from "@/router/menus";
+import { Founder } from "@/constants/enums/founder";
+import { StorageMode } from "@/types/file";
+import { MenuType, type Menu } from "@/types/menu";
+import type { Role, RolePageQuery } from "@/types/role";
+import type { User, UserPageQuery } from "@/types/user";
+import type { PageRequest } from "@/types/http";
 
 // 只在 Vite 的 mock 模式加载。数据在当前开发进程内共享，重启即重置。
-const created = '2026-01-01 09:00:00'
-let sequence = 1000000000000000000n
-const nextId = () => String(++sequence)
-const adminId = nextId()
-const readerId = nextId()
+let sequence = 1000000000000000000n;
+const nextId = () => String(++sequence);
+const adminId = nextId();
+const readerId = nextId();
+const operatorId = nextId();
+const auditorId = nextId();
+const archivedId = nextId();
+
+function pad(n: number) {
+  return String(n).padStart(2, "0");
+}
+
+function formatDateTime(date: Date) {
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
+    `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+  );
+}
+
+function daysAgo(days: number, hour = 9, minute = 0) {
+  const date = new Date(2026, 11, 16, hour, minute, 0);
+  date.setDate(date.getDate() - days);
+  return formatDateTime(date);
+}
+
 function flatten(tree: Menu[]): Menu[] {
-  return tree.flatMap(menu => [menu, ...flatten(menu.children ?? [])])
+  return tree.flatMap((menu) => [menu, ...flatten(menu.children ?? [])]);
 }
 
 const permissions: Record<string, string[]> = {
-  'user:get': ['POST /user/page'],
-  'user:create': ['POST /user'],
-  'user:update': ['PUT /user', 'POST /user/switch', 'PUT /user/profile'],
-  'user:delete': ['DELETE /user', 'DELETE /user/bulk'],
-  'role:get': ['POST /role/page', 'GET /role/selector'],
-  'role:create': ['POST /role'],
-  'role:update': ['PUT /role', 'POST /role/switch', 'PUT /role/menu'],
-  'role:delete': ['DELETE /role', 'DELETE /role/bulk'],
-}
+  "user:get": ["POST /user/page"],
+  "user:create": ["POST /user"],
+  "user:update": ["PUT /user", "POST /user/switch", "PUT /user/profile"],
+  "user:delete": ["DELETE /user", "DELETE /user/bulk"],
+  "role:get": ["POST /role/page", "GET /role/selector"],
+  "role:create": ["POST /role"],
+  "role:update": ["PUT /role", "POST /role/switch", "PUT /role/menu"],
+  "role:delete": ["DELETE /role", "DELETE /role/bulk"],
+};
 
 function selectedMenus(ids: string[], tree: Menu[] = menus): Menu[] {
-  return tree.filter(item => ids.includes(item.id)).map(item => ({
-    ...item,
-    children: item.children && selectedMenus(ids, item.children),
-  }))
+  return tree
+    .filter((item) => ids.includes(item.id))
+    .map((item) => ({
+      ...item,
+      children: item.children && selectedMenus(ids, item.children),
+    }));
 }
 
 const roles: Role[] = [
-  { id: adminId, name: '管理员', code: 'admin', description: '全部权限', status: 1, created_at: created, menus },
   {
-    id: readerId, name: '访客', code: 'reader', description: '只读用户和角色列表', status: 1, created_at: created,
-    menus: selectedMenus(['system', 'system-users', 'system-users-get', 'system-roles', 'system-roles-get']),
+    id: adminId,
+    name: "管理员",
+    code: "admin",
+    description: "拥有系统全部菜单与操作权限",
+    status: 1,
+    created_at: daysAgo(90, 9, 0),
+    menus,
   },
-]
+  {
+    id: readerId,
+    name: "访客",
+    code: "reader",
+    description: "只读查看用户与角色列表",
+    status: 1,
+    created_at: daysAgo(85, 10, 15),
+    menus: selectedMenus([
+      "system",
+      "system-users",
+      "system-users-get",
+      "system-roles",
+      "system-roles-get",
+      "system-settings",
+    ]),
+  },
+  {
+    id: operatorId,
+    name: "运营专员",
+    code: "operator",
+    description: "负责日常账号新增与状态维护",
+    status: 1,
+    created_at: daysAgo(60, 14, 30),
+    menus: selectedMenus([
+      "system",
+      "system-users",
+      "system-users-get",
+      "system-users-create",
+      "system-users-update",
+      "system-roles",
+      "system-roles-get",
+      "system-settings",
+    ]),
+  },
+  {
+    id: auditorId,
+    name: "审计员",
+    code: "auditor",
+    description: "核查账号与角色授权配置",
+    status: 1,
+    created_at: daysAgo(45, 11, 20),
+    menus: selectedMenus([
+      "system",
+      "system-users",
+      "system-users-get",
+      "system-roles",
+      "system-roles-get",
+      "system-settings",
+    ]),
+  },
+  {
+    id: archivedId,
+    name: "临时协作者",
+    code: "temp_guest",
+    description: "阶段性外包协作角色（已停用）",
+    status: 0,
+    created_at: daysAgo(30, 16, 45),
+    menus: selectedMenus(["system", "system-users", "system-users-get"]),
+  },
+];
 
-type Account = Omit<User, 'roles' | 'menus' | 'permission_codes'>
-function account(phone: string, nickname: string, role_ids: string[]): Account {
-  return { id: nextId(), phone, nickname, role_ids, avatar: '', founder: 0, status: 1, created_at: created }
+const sampleNames = [
+  "林清",
+  "周墨",
+  "沈安",
+  "陆遥",
+  "苏晴",
+  "顾言",
+  "程锦",
+  "许诺",
+  "唐宁",
+  "宋词",
+  "韩雪",
+  "谢宇",
+  "叶晨",
+  "乔木",
+  "方舟",
+  "秦川",
+  "江枫",
+  "何安",
+  "魏然",
+  "白露",
+  "夏至",
+  "秋实",
+  "冬青",
+  "知行",
+];
+
+type Account = Omit<User, "roles" | "menus" | "permission_codes">;
+function account(
+  phone: string,
+  nickname: string,
+  role_ids: string[],
+  created_at = formatDateTime(new Date()),
+  status: Account["status"] = 1,
+): Account {
+  return {
+    id: nextId(),
+    phone,
+    nickname,
+    role_ids,
+    avatar: "",
+    founder: Founder.No,
+    status,
+    created_at,
+  };
 }
 
-const users: Account[] = []
+const users: Account[] = [];
 function initialize(phone: string, nickname: string) {
-  const founder = account(phone, nickname, [adminId])
-  founder.founder = 1
-  users.push(founder, account('13800000002', '只读用户', [readerId]))
-  for (let i = 3; i <= 26; i++) {
-    const item = account(String(13800000000 + i), '示例用户 ' + i, i % 3 ? [readerId] : [])
-    if (i === 3) item.nickname = '跨部门协作与客户服务中心的长昵称演示用户'
-    if (i === 4) item.role_ids = [adminId, readerId]
-    if (i % 5 === 0) item.status = 0
-    users.push(item)
+  const founder = account(phone, nickname, [adminId], daysAgo(90, 9, 0));
+  founder.founder = Founder.Yes;
+  users.push(founder);
+
+  const usedPhones = new Set([phone]);
+  if (!usedPhones.has("13800000002")) {
+    users.push(
+      account("13800000002", "只读用户", [readerId], daysAgo(85, 10, 30)),
+    );
+    usedPhones.add("13800000002");
   }
-  return founder
+
+  sampleNames.forEach((name, idx) => {
+    const seq = idx + 3;
+    const samplePhone = String(13800000000 + seq);
+    if (usedPhones.has(samplePhone)) return;
+    usedPhones.add(samplePhone);
+
+    const roleIds =
+      seq === 3
+        ? [adminId, operatorId]
+        : seq % 4 === 0
+          ? [operatorId]
+          : seq % 4 === 1
+            ? [auditorId]
+            : seq % 4 === 2
+              ? [readerId]
+              : [readerId, auditorId];
+    const status = seq % 6 === 0 ? 0 : 1;
+    users.push(
+      account(
+        samplePhone,
+        name,
+        roleIds,
+        daysAgo(80 - idx * 3, 9 + (idx % 9), (idx * 7) % 60),
+        status,
+      ),
+    );
+  });
+  return founder;
 }
-if (import.meta.env.VITE_MOCK_EMPTY !== '1') initialize('13800000001', '演示管理员')
+if (import.meta.env.VITE_MOCK_EMPTY !== "1")
+  initialize("13800000001", "演示管理员");
 
 function founderDto({ id, nickname, phone, avatar }: Account) {
-  return { id, nickname, phone, extra: avatar ? { avatar } : {} }
+  return { id, nickname, phone, extra: avatar ? { avatar } : {} };
+}
+
+function roleDto(role: Role): Role {
+  return { ...role, menus: flatten(role.menus) };
 }
 
 function userDto(user: Account): User {
-  const assigned = roles.filter(r => user.role_ids.includes(r.id))
-  const ids = new Set(assigned.filter(r => r.status).flatMap(r => flatten(r.menus).map(m => m.id)))
-  const visible = flatten(menus).filter(m => ids.has(m.id))
+  const assigned = roles.filter((r) => user.role_ids.includes(r.id));
+  const ids = new Set(
+    assigned
+      .filter((r) => r.status)
+      .flatMap((r) => flatten(r.menus).map((m) => m.id)),
+  );
+  const visible = flatten(menus).filter((m) => ids.has(m.id));
   return {
     ...user,
-    roles: assigned.map(r => r.code),
-    menus: visible.map(({ name, type, path, sort }) => ({ name, type, path, sort })),
-    permission_codes: visible.filter(m => m.type === MenuType.Button)
-      .map(m => m.path.replace(/^\/system\/(user|role)s\//, '$1:')),
-  }
+    roles: assigned.map((r) => r.code),
+    menus: visible.map(({ name, type, path, sort }) => ({
+      name,
+      type,
+      path,
+      sort,
+    })),
+    permission_codes: visible
+      .filter((m) => m.type === MenuType.Button)
+      .map((m) => m.path.replace(/^\/system\/(user|role)s\//, "$1:")),
+  };
 }
 
 function page<T>(list: T[], { current, size }: PageRequest) {
-  const end = current * size
-  return { current, size, total: list.length, records: list.slice(end - size, end), hasMore: end < list.length }
+  const end = current * size;
+  return {
+    current,
+    size,
+    total: list.length,
+    records: list.slice(end - size, end),
+    hasMore: end < list.length,
+  };
 }
 
-const avatars = new Map<string, { hash: string; image: string }>()
-const sessions = new Map<string, { id: string; refresh: string }>()
+function bytesToBase64(bytes: Uint8Array) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 8192) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  }
+  return btoa(binary);
+}
+
+const uploads = new Map<
+  string,
+  { total: number; chunks: Map<number, Uint8Array> }
+>();
+const sessions = new Map<string, { id: string; refresh: string }>();
 function login(id: string) {
-  const token = crypto.randomUUID()
-  const refresh = crypto.randomUUID()
-  sessions.set(token, { id, refresh })
-  return { token, refresh_token: refresh }
+  const token = crypto.randomUUID();
+  const refresh = crypto.randomUUID();
+  sessions.set(token, { id, refresh });
+  return { token, refresh_token: refresh };
 }
 
 export async function handle(req: Request) {
-  const route = req.method + ' ' + new URL(req.url).pathname
-  function reply(data: unknown = null, message = '', status = 200) {
-    return Response.json({ code: message ? 1 : 0, message, data }, { status })
+  const url = new URL(req.url);
+  const route = req.method + " " + url.pathname;
+  function reply(data: unknown = null, message = "", status = 200) {
+    return Response.json({ code: message ? 1 : 0, message, data }, { status });
   }
-  const fail = (message: string, status = 200) => reply(null, message, status)
-  const body = req.body && route !== 'POST /file/chunk' ? await req.json() : {}
-  const founder = users.find(u => u.founder)
-  if (route === 'GET /init/status') return reply(founder ? 1 : 0)
-  if (route === 'POST /init') {
-    if (founder) return fail('已完成初始化')
-    return reply(founderDto(initialize(body.phone, body.nickname)))
+  const fail = (message: string, status = 200) => reply(null, message, status);
+  const body = req.body && route !== "POST /file/chunk" ? await req.json() : {};
+  const founder = users.find((u) => u.founder);
+  if (route === "GET /init/status") return reply(founder ? Founder.Yes : Founder.No);
+  if (route === "POST /init") {
+    if (founder) return fail("已完成初始化");
+    return reply(founderDto(initialize(body.phone, body.nickname)));
   }
-  if (route === 'POST /login') {
-    const user = users.find(u => u.phone === body.phone)
-    if (!user?.status || !body.password) return fail('账号不存在或已禁用')
-    return reply({ ...login(user.id), user: userDto(user) })
+  if (route === "POST /login") {
+    const user = users.find((u) => u.phone === body.phone);
+    if (!user?.status || !body.password) return fail("账号不存在或已禁用");
+    return reply({ ...login(user.id), user: userDto(user) });
   }
 
-  const refresh = route === 'POST /refresh/token'
-  const token = refresh ? body.token : req.headers.get('authorization')?.replace(/^Bearer /, '')
-  const session = sessions.get(token)
-  const current = users.find(u => u.id === session?.id)
-  if (!current?.status || !session) return fail('请重新登录', 401)
+  const refresh = route === "POST /refresh/token";
+  const token = refresh
+    ? body.token
+    : req.headers.get("authorization")?.replace(/^Bearer /, "");
+  const session = sessions.get(token);
+  const current = users.find((u) => u.id === session?.id);
+  if (!current?.status || !session) return fail("请重新登录", 401);
   if (refresh) {
-    if (session.refresh !== body.refresh_token) return fail('刷新失败', 401)
-    sessions.delete(token)
-    return reply(login(current.id))
+    if (session.refresh !== body.refresh_token) return fail("刷新失败", 401);
+    sessions.delete(token);
+    return reply(login(current.id));
   }
-  if (route === 'POST /logout') {
-    sessions.delete(token)
-    return reply()
+  if (route === "POST /logout") {
+    sessions.delete(token);
+    return reply();
   }
-  if (route === 'GET /user/current') return reply(userDto(current))
-  if (route === 'GET /menu/tree') return reply(menus)
-  if (route === 'PUT /user/password') {
-    if (body.new_password !== body.confirm_password) return fail('两次密码不一致')
-    sessions.delete(token)
-    return reply()
+  if (route === "GET /user/current") return reply(userDto(current));
+  if (route === "GET /menu/tree") return reply(menus);
+  if (route === "PUT /user/password") {
+    if (!body.old_password) return fail("请输入旧密码");
+    if (body.new_password !== body.confirm_password)
+      return fail("两次密码不一致");
+    sessions.delete(token);
+    return reply();
   }
 
-  const required = Object.keys(permissions).find(code => permissions[code].includes(route))
-  if (required && !userDto(current).permission_codes.includes(required)) return fail('无权访问', 403)
+  const required = Object.keys(permissions).find((code) =>
+    permissions[code].includes(route),
+  );
+  if (required && !userDto(current).permission_codes.includes(required))
+    return fail("无权访问", 403);
+
+  if (req.method === "GET" && url.pathname.startsWith("/file/chunk/")) {
+    const hash = decodeURIComponent(url.pathname.slice("/file/chunk/".length));
+    const entry = uploads.get(hash);
+    return reply({
+      hash,
+      uploaded: entry ? [...entry.chunks.keys()].sort((a, b) => a - b) : [],
+    });
+  }
 
   switch (route) {
-    // 当前头像上限与分片大小均为 2 MB，只模拟单片图片，不写磁盘。
-    case 'POST /file/chunk/init':
-      if (body.total !== 1) return fail('Mock 仅支持单片头像')
-      return reply({ hash: body.hash, uploaded: [] })
-    case 'POST /file/chunk': {
-      const form = await req.formData()
-      const file = form.get('file')
-      if (!file || typeof file === 'string') return fail('缺少头像')
-      const bytes = new Uint8Array(await file.arrayBuffer())
-      let binary = ''
-      for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
-      avatars.set(current.id, { hash: String(form.get('hash')), image: btoa(binary) })
-      return reply()
+    case "POST /file/chunk/init": {
+      const existing = uploads.get(body.hash);
+      if (!existing) {
+        uploads.set(body.hash, { total: body.total, chunks: new Map() });
+      }
+      const uploaded = existing
+        ? [...existing.chunks.keys()].sort((a, b) => a - b)
+        : [];
+      return reply({ hash: body.hash, uploaded });
     }
-    case 'POST /file/chunk/merge': {
-      const image = avatars.get(current.id)
-      if (!image || image.hash !== body.hash) return fail('缺少头像')
-      const ext = body.orig_name.split('.').pop().toLowerCase()
-      const format = ['png', 'webp', 'gif'].includes(ext) ? ext : 'jpeg'
-      current.avatar = 'data:image/' + format + ';base64,' + image.image
-      avatars.delete(current.id)
+    case "POST /file/chunk": {
+      const form = await req.formData();
+      const file = form.get("file");
+      const hash = String(form.get("hash") ?? "");
+      const index = Number(form.get("index") ?? 0);
+      const total = Number(form.get("total") ?? 1);
+      if (!file || typeof file === "string" || !hash)
+        return fail("缺少分片文件");
+      let entry = uploads.get(hash);
+      if (!entry) {
+        entry = { total, chunks: new Map() };
+        uploads.set(hash, entry);
+      }
+      entry.chunks.set(index, new Uint8Array(await file.arrayBuffer()));
+      return reply();
+    }
+    case "POST /file/chunk/merge": {
+      const entry = uploads.get(body.hash);
+      if (!entry || entry.chunks.size < body.total) return fail("缺少上传分片");
+      const ordered = Array.from(
+        { length: body.total },
+        (_, index) => entry.chunks.get(index)!,
+      );
+      const totalBytes = ordered.reduce(
+        (sum, part) => sum + part.byteLength,
+        0,
+      );
+      const merged = new Uint8Array(totalBytes);
+      let offset = 0;
+      for (const part of ordered) {
+        merged.set(part, offset);
+        offset += part.byteLength;
+      }
+      uploads.delete(body.hash);
+      const ext =
+        String(body.orig_name ?? "")
+          .split(".")
+          .pop()
+          ?.toLowerCase() ?? "bin";
+      let filePath = `/__mock/files/${body.hash}.${ext}`;
+      if (body.mode === StorageMode.Avatar) {
+        const format = ["png", "webp", "gif"].includes(ext) ? ext : "jpeg";
+        filePath = "data:image/" + format + ";base64," + bytesToBase64(merged);
+        current.avatar = filePath;
+      }
       return reply({
-        id: nextId(), name: body.orig_name, orig_name: body.orig_name, mode: body.mode,
-        path: current.avatar, size: body.size, ext,
-      })
+        id: nextId(),
+        name: body.orig_name,
+        orig_name: body.orig_name,
+        mode: body.mode,
+        path: filePath,
+        size: body.size,
+        ext,
+      });
     }
-    case 'POST /user/page': {
-      const q: UserPageQuery = body.input ?? {}
-      return reply(page(users.filter(u =>
-        u.nickname.includes(q.nickname ?? '') && u.phone.includes(q.phone ?? '') &&
-        (q.status == null || q.status === u.status) &&
-        (!q.roles?.length || q.roles.some(id => u.role_ids.includes(id))),
-      ).map(userDto), body))
+    case "POST /user/page": {
+      const q: UserPageQuery = body.input ?? {};
+      return reply(
+        page(
+          users
+            .filter(
+              (u) =>
+                u.nickname.includes(q.nickname ?? "") &&
+                u.phone.includes(q.phone ?? "") &&
+                (q.status == null || q.status === u.status) &&
+                (!q.roles?.length ||
+                  q.roles.some((id) => u.role_ids.includes(id))),
+            )
+            .map(userDto),
+          body,
+        ),
+      );
     }
-    case 'POST /role/page': {
-      const q: RolePageQuery = body.input ?? {}
-      return reply(page(roles.filter(r =>
-        r.name.includes(q.name ?? '') && r.code.includes(q.code ?? '') &&
-        (q.status == null || q.status === r.status),
-      ), body))
+    case "POST /role/page": {
+      const q: RolePageQuery = body.input ?? {};
+      return reply(
+        page(
+          roles
+            .filter(
+              (r) =>
+                r.name.includes(q.name ?? "") &&
+                r.code.includes(q.code ?? "") &&
+                (q.status == null || q.status === r.status),
+            )
+            .map(roleDto),
+          body,
+        ),
+      );
     }
-    case 'GET /role/selector':
-      return reply(roles.filter(r => r.status).map(r => ({ value: r.id, label: r.name })))
-    case 'PUT /user/profile':
-    case 'POST /user': {
-      const profile = route === 'PUT /user/profile'
-      if (users.some(u => u.phone === body.phone && (!profile || u !== current))) return fail('手机号已存在')
+    case "GET /role/selector":
+      return reply(
+        roles
+          .filter((r) => r.status)
+          .map((r) => ({ value: r.id, label: r.name })),
+      );
+    case "PUT /user/profile":
+    case "POST /user": {
+      const profile = route === "PUT /user/profile";
+      if (
+        users.some((u) => u.phone === body.phone && (!profile || u !== current))
+      )
+        return fail("手机号已存在");
       if (profile) {
-        Object.assign(current, { phone: body.phone, nickname: body.nickname })
-        return reply(userDto(current))
+        Object.assign(current, { phone: body.phone, nickname: body.nickname });
+        return reply(userDto(current));
       }
-      const user = account(body.phone, body.nickname, body.roles ?? [])
-      users.unshift(user)
-      return reply(userDto(user))
+      const user = account(body.phone, body.nickname, body.roles ?? []);
+      users.unshift(user);
+      return reply(userDto(user));
     }
-    case 'PUT /user':
-    case 'POST /user/switch': {
-      const user = users.find(u => u.id === body.id)
-      if (!user || user.founder) return fail('不能修改此用户')
-      if (route === 'PUT /user') {
-        if (users.some(u => u.phone === body.phone && u.id !== user.id)) return fail('手机号已存在')
-        user.nickname = body.nickname
-        user.phone = body.phone
-        user.role_ids = body.roles ?? []
-      } else user.status = body.status
-      return reply()
+    case "PUT /user":
+    case "POST /user/switch": {
+      const user = users.find((u) => u.id === body.id);
+      if (!user || user === current || user.founder === Founder.Yes) return fail("不能修改此用户");
+      if (route === "PUT /user") {
+        if (users.some((u) => u.phone === body.phone && u.id !== user.id))
+          return fail("手机号已存在");
+        user.nickname = body.nickname;
+        user.phone = body.phone;
+        user.role_ids = body.roles ?? [];
+      } else user.status = body.status;
+      return reply();
     }
-    case 'POST /role': {
-      if (roles.some(r => r.code === body.code)) return fail('角色编码已存在')
+    case "POST /role": {
+      if (roles.some((r) => r.code === body.code))
+        return fail("角色编码已存在");
       const role: Role = {
-        id: nextId(), code: body.code, name: body.name, description: body.description ?? '',
-        status: 1, created_at: created, menus: [],
-      }
-      roles.unshift(role)
-      return reply(role)
+        id: nextId(),
+        code: body.code,
+        name: body.name,
+        description: body.description ?? "",
+        status: 1,
+        created_at: formatDateTime(new Date()),
+        menus: [],
+      };
+      roles.unshift(role);
+      return reply(roleDto(role));
     }
-    case 'PUT /role':
-    case 'PUT /role/menu':
-    case 'POST /role/switch': {
-      const role = roles.find(r => r.id === body.id)
-      if (!role || role.id === adminId) return fail('不能修改此角色')
-      if (route === 'PUT /role/menu') role.menus = selectedMenus(body.menu_ids)
-      else if (route === 'POST /role/switch') role.status = body.status
-      else Object.assign(role, { name: body.name, description: body.description ?? '' })
-      return reply()
+    case "PUT /role":
+    case "PUT /role/menu":
+    case "POST /role/switch": {
+      const role = roles.find((r) => r.id === body.id);
+      if (!role || role.id === adminId) return fail("不能修改此角色");
+      if (route === "PUT /role/menu") role.menus = selectedMenus(body.menu_ids);
+      else if (route === "POST /role/switch") role.status = body.status;
+      else
+        Object.assign(role, {
+          name: body.name,
+          description: body.description ?? "",
+        });
+      return reply();
     }
-    case 'DELETE /user':
-    case 'DELETE /user/bulk':
-    case 'DELETE /role':
-    case 'DELETE /role/bulk': {
-      const ids: string[] = body.ids ?? [body.id]
-      const deletingRole = route.startsWith('DELETE /role')
-      if (deletingRole ? ids.includes(adminId) : founder && ids.includes(founder.id)) return fail('不能删除该项')
-      const list = deletingRole ? roles : users
+    case "DELETE /user":
+    case "DELETE /user/bulk":
+    case "DELETE /role":
+    case "DELETE /role/bulk": {
+      const ids: string[] = body.ids ?? [body.id];
+      const deletingRole = route.startsWith("DELETE /role");
+      if (
+        ids.includes(deletingRole ? adminId : current.id) ||
+        (!deletingRole && founder && ids.includes(founder.id))
+      )
+        return fail("不能删除该项");
+      const list = deletingRole ? roles : users;
       for (const id of ids) {
-        const index = list.findIndex(item => item.id === id)
-        if (index !== -1) list.splice(index, 1)
+        const index = list.findIndex((item) => item.id === id);
+        if (index !== -1) list.splice(index, 1);
       }
       if (deletingRole) {
-        for (const user of users) user.role_ids = user.role_ids.filter(id => !ids.includes(id))
+        for (const user of users)
+          user.role_ids = user.role_ids.filter((id) => !ids.includes(id));
       }
-      return reply()
+      return reply();
     }
     default:
-      return fail('未模拟的接口 ' + route, 404)
+      return fail("未模拟的接口 " + route, 404);
   }
 }

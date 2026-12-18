@@ -1,11 +1,11 @@
-import { Spin } from 'antd'
+import { Button, Spin } from 'antd'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useThemeStore } from '@/stores'
 import { type ThemePreference, defaultPreference, readThemePreference, writeThemePreference } from './preference'
 import { getTheme, listThemes, registerTheme, unregisterTheme } from './registry'
 import { applyThemeSurface, releaseThemeSurface } from './surface'
 import { normalizeAccent } from './accents'
-import { defaultTheme, type ThemeDefinition, type ThemeMode, type ThemeModule } from './themes'
+import type { ThemeDefinition, ThemeMode, ThemeModule } from './themes'
 
 type ThemeContextValue = {
   themes: ThemeModule[]
@@ -32,15 +32,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const mode = useThemeStore((state) => state.theme)
   const modeRef = useRef<ThemeMode>(mode)
   modeRef.current = mode
-  const currentRef = useRef<ThemeDefinition>(defaultTheme)
+  const currentRef = useRef<ThemeDefinition | null>(null)
   const requestRef = useRef<symbol | null>(null)
   const [preference, setPreference] = useState<ThemePreference>(readThemePreference)
-  const [current, setCurrent] = useState<ThemeDefinition>(defaultTheme)
+  const [current, setCurrent] = useState<ThemeDefinition | null>(null)
   const [themes, setThemes] = useState<ThemeModule[]>(() => listThemes())
   const [loadingId, setLoadingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
   const [reduceMotion, setReduceMotion] = useState(false)
+
+  const override = current && preference.accents?.[current.id]
+  const accent = current?.accent
+    ? override ? normalizeAccent(override) : current.accent(mode)
+    : preference.accent
 
   const commit = useCallback((definition: ThemeDefinition) => {
     applyThemeSurface(definition, modeRef.current)
@@ -52,7 +57,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     async (id: string) => {
       const request = Symbol(id)
       requestRef.current = request
-      const target = getTheme(id) ?? getTheme('default')
+      const target = getTheme(id) ?? getTheme(defaultPreference.themeId)
       if (!target) return false
       setLoadingId(target.id)
       setError(null)
@@ -69,8 +74,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         return true
       } catch {
         if (requestRef.current !== request) return false
-        setError('主题加载失败，已保持当前主题')
-        if (!currentRef.current) commit(defaultTheme)
+        setError(currentRef.current ? '主题加载失败，已保持当前主题' : '主题加载失败')
         return false
       } finally {
         if (requestRef.current === request) setLoadingId(null)
@@ -105,10 +109,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (!ready) return
+    if (!ready || !current) return
     applyThemeSurface(current, mode)
-    document.documentElement.style.setProperty('--app-accent', preference.accent)
-  }, [current, mode, ready, preference.accent])
+    document.documentElement.style.setProperty('--app-accent', accent)
+  }, [current, mode, ready, accent])
 
   const setDecorations = useCallback((enabled: boolean) => {
     setPreference((prev) => {
@@ -129,11 +133,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const setAccent = useCallback((accent: string) => {
     const nextAccent = normalizeAccent(accent)
     setPreference((prev) => {
-      const next = { ...prev, accent: nextAccent }
+      const next = current?.accent
+        ? { ...prev, accents: { ...prev.accents, [current.id]: accent === current.accent(mode) ? '' : nextAccent } }
+        : { ...prev, accent: nextAccent }
       writeThemePreference(next)
       return next
     })
-  }, [])
+  }, [current, mode])
 
   const register = useCallback((theme: ThemeModule) => {
     registerTheme(theme)
@@ -144,13 +150,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     (id: string) => {
       if (!unregisterTheme(id)) return
       setThemes(listThemes())
-      if (currentRef.current.id === id) void switchTheme('default')
+      if (currentRef.current?.id === id) void switchTheme(defaultPreference.themeId)
     },
     [switchTheme],
   )
 
-  const value = useMemo<ThemeContextValue>(
-    () => ({
+  const value = useMemo<ThemeContextValue | null>(
+    () => current && ({
       themes,
       current,
       loadingId,
@@ -159,10 +165,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       motion: preference.motion,
       animations: preference.motion && !reduceMotion,
       switchTheme,
-      resetTheme: () => switchTheme('default'),
+      resetTheme: () => switchTheme(defaultPreference.themeId),
       setDecorations,
       setMotion,
-      accent: preference.accent,
+      accent,
       setAccent,
       register,
       unregister,
@@ -174,7 +180,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       error,
       preference.decorations,
       preference.motion,
-      preference.accent,
+      accent,
       reduceMotion,
       switchTheme,
       setDecorations,
@@ -185,10 +191,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     ],
   )
 
-  if (!ready) {
+  if (!ready || !value) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <Spin />
+        {error ? (
+          <Button onClick={() => void switchTheme(defaultPreference.themeId)}>主题加载失败，点击重试</Button>
+        ) : <Spin />}
       </div>
     )
   }

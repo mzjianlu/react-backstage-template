@@ -49,7 +49,6 @@ export default function PageTable<T extends object, Q = unknown>({
   const [records, setRecords] = useState<T[]>([])
   const [loading, setLoading] = useState(true)
   const tableSize = useThemeStore((state) => state.tableSize)
-  const collapsed = useThemeStore((state) => state.collapsed)
   const [reloadKey, setReloadKey] = useState(0)
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([])
   const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([])
@@ -199,34 +198,39 @@ export default function PageTable<T extends object, Q = unknown>({
     ? batchActions({ selectedRowKeys, onCleanSelected })
     : null
 
+  const toolbar = (
+    <div
+      className="app-table-tools app-block-title flex shrink-0 items-center justify-between"
+      style={{ padding: 'var(--app-gap, 16px)' }}
+    >
+      <div>{title}</div>
+      <Space size={8}>
+        {actions}
+        <Tooltip title={"刷新"}>
+          <Button type="text" aria-label="刷新" icon={<ReloadOutlined />} onClick={() => setReloadKey((key) => key + 1)} />
+        </Tooltip>
+        <Dropdown trigger={['click']} menu={{ items: settingItems }}>
+          <Tooltip title={"列设置"}>
+            <Button type="text" aria-label="列设置" icon={<SettingOutlined />} />
+          </Tooltip>
+        </Dropdown>
+      </Space>
+    </div>
+  )
+
   return (
-    <div className={`app-stack h-full min-h-0 overflow-hidden${batchActionNodes != null ? ' pb-14' : ''}`}>
+    <div className={`app-list app-stack h-full min-h-0 overflow-hidden${batchActionNodes != null ? ' pb-14' : ''}`}>
       {search ? (
-        <Card className="shrink-0" styles={{ body: { padding: 'var(--app-gap, 16px)' } }}>
+        <Card className="app-filters shrink-0" styles={{ body: { padding: 'var(--app-gap, 16px)' } }}>
           <SearchForm {...search} />
+          {toolbar}
         </Card>
       ) : null}
       <Card
         className="flex h-full min-h-0 flex-1 flex-col overflow-hidden"
         classNames={{ body: 'flex min-h-0 flex-1 flex-col overflow-hidden p-0' }}
       >
-        <div
-          className="app-block-title flex shrink-0 items-center justify-between"
-          style={{ padding: 'var(--app-gap, 16px)' }}
-        >
-          <div>{title}</div>
-          <Space size={8}>
-            {actions}
-            <Tooltip title={"刷新"}>
-              <Button type="text" icon={<ReloadOutlined />} onClick={() => setReloadKey((key) => key + 1)} />
-            </Tooltip>
-            <Dropdown trigger={['click']} menu={{ items: settingItems }}>
-              <Tooltip title={"列设置"}>
-                <Button type="text" icon={<SettingOutlined />} />
-              </Tooltip>
-            </Dropdown>
-          </Space>
-        </div>
+        {!search && toolbar}
         {showSelectionBar ? (
           <div className="shrink-0" style={{ paddingInline: 'var(--app-gap, 16px)', paddingTop: 'var(--app-gap, 16px)' }}>
             <Alert
@@ -243,7 +247,7 @@ export default function PageTable<T extends object, Q = unknown>({
         ) : null}
         <div
           ref={tableWrapRef}
-          className="min-h-0 flex-1 overflow-hidden"
+          className="app-table-wrap min-h-0 flex-1 overflow-hidden"
           style={{ padding: 'var(--app-gap, 16px)' }}
         >
           <Table<T>
@@ -261,7 +265,7 @@ export default function PageTable<T extends object, Q = unknown>({
             }}
             scroll={{
               ...scroll,
-              x: scroll?.x ?? scrollX,
+              x: scroll?.x ?? scrollX ?? 1050,
               y: scroll?.y ?? scrollY,
             }}
             pagination={{
@@ -287,7 +291,7 @@ export default function PageTable<T extends object, Q = unknown>({
         <div
           className="fixed right-0 bottom-0 z-[99] flex h-14 items-center justify-between"
           style={{
-            left: collapsed ? 64 : 220,
+            left: 'var(--rail-width)',
             paddingInline: 'var(--app-gap, 16px)',
             background: token.colorBgElevated,
             borderTop: `1px solid ${token.colorBorderSecondary}`,

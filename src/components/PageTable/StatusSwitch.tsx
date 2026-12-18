@@ -1,6 +1,6 @@
 import { Switch } from 'antd'
 import { useState } from 'react'
-import { Status } from '@/constants/enums'
+import { Status, statusText } from '@/constants/enums'
 
 /** 列表启用状态开关。 */
 export function StatusSwitch({
@@ -14,8 +14,9 @@ export function StatusSwitch({
 }) {
   const [loading, setLoading] = useState(false)
 
-  return (
+  const control = (
     <Switch
+      aria-label={statusText(value)}
       size="small"
       checked={value === Status.Enabled}
       loading={loading}
@@ -29,5 +30,12 @@ export function StatusSwitch({
         }
       }}
     />
+  )
+
+  return (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap text-[13px]">
+      {control}
+      {statusText(value)}
+    </span>
   )
 }
