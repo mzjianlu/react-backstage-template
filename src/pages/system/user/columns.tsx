@@ -1,5 +1,7 @@
+import { EllipsisTooltip } from '@/components/EllipsisTooltip'
+import { EmptyText } from '@/components/EmptyText'
 import { Permission } from '@/components/Permission'
-import { EllipsisTooltip, StatusSwitch } from '@/components/PageTable'
+import { StatusSwitch } from '@/components/PageTable'
 import { Founder, Status, statusText } from '@/constants/enums'
 import { Space } from 'antd'
 import type { TableColumnsType } from 'antd'
@@ -47,7 +49,7 @@ export function userColumns(
       title: "创建时间",
       dataIndex: 'created_at',
       key: 'created_at',
-      render: (value: string) => value || '—',
+      render: (value: string) => <EmptyText>{value}</EmptyText>,
     },
     {
       title: "操作",
