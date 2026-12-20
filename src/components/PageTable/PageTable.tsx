@@ -4,14 +4,13 @@ import type { TableColumnsType, TableProps } from 'antd'
 import type { Key, ReactNode } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { SearchForm, type SearchFormProps } from './SearchForm'
-import type { Page, PageRequest } from '@/types/http'
+import type { ListRequest, Page, PageRequest } from '@/types/http'
 import { useThemeStore } from '@/stores'
 
-type PageTableProps<T extends object, Q = unknown> = Omit<
+type PageTableBase<T extends object, Q> = Omit<
   TableProps<T>,
   'dataSource' | 'loading' | 'pagination' | 'onChange' | 'size' | 'title' | 'rowSelection'
 > & {
-  request: (params: PageRequest<Q>) => Promise<Page<T>>
   search?: SearchFormProps<Q>
   input?: Q
   title?: ReactNode
@@ -21,26 +20,39 @@ type PageTableProps<T extends object, Q = unknown> = Omit<
   batchActions?: (ctx: { selectedRowKeys: Key[]; onCleanSelected: () => void }) => ReactNode
 }
 
+type PageTableProps<T extends object, Q = unknown> =
+  | (PageTableBase<T, Q> & {
+      pagination?: true
+      request: (params: PageRequest<Q>) => Promise<Page<T>>
+    })
+  | (PageTableBase<T, Q> & {
+      pagination: false
+      request: (params: ListRequest<Q>) => Promise<T[]>
+    })
+
 function columnKey<T>(col: TableColumnsType<T>[number]) {
   return String((col as { key?: string; dataIndex?: string }).key ?? (col as { dataIndex?: string }).dataIndex ?? '')
 }
 
 const defaultSize = 20
 
-export default function PageTable<T extends object, Q = unknown>({
-  request,
-  search,
-  input,
-  columns,
-  title,
-  actions,
-  refresh = 0,
-  rowSelection,
-  batchActions,
-  rowKey = 'id',
-  scroll,
-  ...tableProps
-}: PageTableProps<T, Q>) {
+export default function PageTable<T extends object, Q = unknown>(props: PageTableProps<T, Q>) {
+  const {
+    request,
+    search,
+    input,
+    columns,
+    title,
+    actions,
+    refresh = 0,
+    rowSelection,
+    batchActions,
+    rowKey = 'id',
+    scroll,
+    pagination = true,
+    ...tableProps
+  } = props
+  const paged = pagination !== false
   const { message } = App.useApp()
   const { token } = antdTheme.useToken()
   const [current, setCurrent] = useState(1)
@@ -69,6 +81,7 @@ export default function PageTable<T extends object, Q = unknown>({
   }
 
   const [requestMark, setRequestMark] = useState({
+    paged,
     current,
     size,
     input,
@@ -78,6 +91,7 @@ export default function PageTable<T extends object, Q = unknown>({
     message,
   })
   if (
+    requestMark.paged !== paged ||
     requestMark.current !== current ||
     requestMark.size !== size ||
     requestMark.input !== input ||
@@ -86,15 +100,23 @@ export default function PageTable<T extends object, Q = unknown>({
     requestMark.request !== request ||
     requestMark.message !== message
   ) {
-    setRequestMark({ current, size, input, reloadKey, refresh, request, message })
+    setRequestMark({ paged, current, size, input, reloadKey, refresh, request, message })
     setLoading(true)
   }
 
   useEffect(() => {
     let cancelled = false
-    request({ current, size, input })
+    const load = paged
+      ? (request as (params: PageRequest<Q>) => Promise<Page<T>>)({ current, size, input })
+      : (request as (params: ListRequest<Q>) => Promise<T[]>)({ input })
+    load
       .then((data) => {
         if (cancelled) return
+        if (Array.isArray(data)) {
+          setRecords(data)
+          setTotal(data.length)
+          return
+        }
         setTotal(data.total)
         setRecords(data.records ?? [])
       })
@@ -110,7 +132,7 @@ export default function PageTable<T extends object, Q = unknown>({
     return () => {
       cancelled = true
     }
-  }, [current, size, input, request, message, reloadKey, refresh])
+  }, [paged, current, size, input, request, message, reloadKey, refresh])
 
   useEffect(() => {
     const el = tableWrapRef.current
@@ -118,15 +140,15 @@ export default function PageTable<T extends object, Q = unknown>({
 
     const updateScrollY = () => {
       const thead = el.querySelector('.ant-table-thead') as HTMLElement | null
-      const pagination = el.querySelector('.ant-table-pagination') as HTMLElement | null
+      const pager = el.querySelector('.ant-table-pagination') as HTMLElement | null
       const style = getComputedStyle(el)
       const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0)
       const headerH = thead?.offsetHeight ?? 39
-      let pageH = 56
-      if (pagination) {
-        const pageStyle = getComputedStyle(pagination)
+      let pageH = 0
+      if (pager) {
+        const pageStyle = getComputedStyle(pager)
         pageH =
-          pagination.offsetHeight +
+          pager.offsetHeight +
           (parseFloat(pageStyle.marginTop) || 0) +
           (parseFloat(pageStyle.marginBottom) || 0)
       }
@@ -140,7 +162,7 @@ export default function PageTable<T extends object, Q = unknown>({
     ro.observe(el)
     requestAnimationFrame(updateScrollY)
     return () => ro.disconnect()
-  }, [records.length, selectedRowKeys.length, tableSize, loading])
+  }, [records.length, selectedRowKeys.length, tableSize, loading, paged])
 
   const onCleanSelected = () => {
     setSelectedRowKeys([])
@@ -268,21 +290,26 @@ export default function PageTable<T extends object, Q = unknown>({
               x: scroll?.x ?? scrollX ?? 1050,
               y: scroll?.y ?? scrollY,
             }}
-            pagination={{
-              current,
-              pageSize: size,
-              total,
-              size: 'small',
-              showSizeChanger: true,
-              showQuickJumper: true,
-              pageSizeOptions: [10, 20, 50, 100],
-              showTotal: (count, range) =>
-                `第 ${range[0]}-${range[1]} 条/总共 ${count} 条`,
-              className: '!my-4',
-            }}
-            onChange={(pagination) => {
-              setCurrent(pagination.current ?? 1)
-              setSize(pagination.pageSize ?? defaultSize)
+            pagination={
+              paged
+                ? {
+                    current,
+                    pageSize: size,
+                    total,
+                    size: 'small',
+                    showSizeChanger: true,
+                    showQuickJumper: true,
+                    pageSizeOptions: [10, 20, 50, 100],
+                    showTotal: (count, range) =>
+                      `第 ${range[0]}-${range[1]} 条/总共 ${count} 条`,
+                    className: '!my-4',
+                  }
+                : false
+            }
+            onChange={(next) => {
+              if (!paged) return
+              setCurrent(next.current ?? 1)
+              setSize(next.pageSize ?? defaultSize)
             }}
           />
         </div>
