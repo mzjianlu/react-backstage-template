@@ -1,14 +1,15 @@
 import { initChunkUpload, mergeChunkUpload, uploadChunk } from '@/services/file'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
-import { StorageMode, type UploadedFile } from '@/types/file'
+import { UploadType } from '@/constants/enums'
+import type { UploadedFile } from '@/types/file'
 
 export const defaultChunkSize = 2 << 20
 const defaultConcurrency = 3
 const chunkAttempts = 3
 
 export interface ChunkUploadOptions {
-  mode: StorageMode
+  type: UploadType
   chunkSize?: number
   concurrency?: number
   onProgress?: (percent: number) => void
@@ -60,7 +61,7 @@ async function uploadChunkWithRetry(data: { hash: string; index: number; total: 
 }
 
 /**
- * 按哈希切片上传文件，支持断点续传；合并时按 options.mode 写入对应子目录。
+ * 按哈希切片上传文件，支持断点续传。
  * 单片失败会重试，不会中断其余分片；调用方卸掉界面后请求仍会继续，直到合并或全部重试失败。
  */
 export async function uploadFileByChunk(
@@ -100,6 +101,6 @@ export async function uploadFileByChunk(
     orig_name: file.name,
     size: file.size,
     total,
-    mode: options.mode,
+    type: options.type,
   })
 }

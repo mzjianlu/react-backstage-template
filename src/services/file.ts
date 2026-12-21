@@ -1,5 +1,6 @@
 import { get, post } from '@/utils/request'
-import type { ChunkInitResult, ChunkStatus, StorageMode, UploadedFile } from '@/types/file'
+import type { UploadType } from '@/constants/enums'
+import type { ChunkInitResult, ChunkStatus, UploadedFile } from '@/types/file'
 
 const chunkTimeout = 60_000
 
@@ -23,13 +24,13 @@ export function uploadChunk(data: { hash: string; index: number; total: number; 
   return post<null>('/file/chunk', form, { timeout: chunkTimeout })
 }
 
-/** 合并分片并落盘；mode 决定 resources 下子目录（如 file / avatar）。 */
+/** 合并分片并落盘。 */
 export function mergeChunkUpload(data: {
   hash: string
   orig_name: string
   size: number
   total: number
-  mode: StorageMode
+  type: UploadType
 }) {
   return post<UploadedFile>('/file/chunk/merge', data, { timeout: chunkTimeout })
 }

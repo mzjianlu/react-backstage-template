@@ -2,11 +2,12 @@ import { Progress, Upload } from 'antd'
 import type { UploadProps } from 'antd'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { defaultChunkSize, uploadFileByChunk } from './upload'
-import { StorageMode, type UploadedFile } from '@/types/file'
+import type { UploadType } from '@/constants/enums'
+import type { UploadedFile } from '@/types/file'
 
 export interface ChunkUploadProps {
-  /** 落盘子目录模式，默认通用文件。 */
-  mode?: StorageMode
+  /** 上传类型，必填。 */
+  type: UploadType
   accept?: string
   className?: string
   /** 整文件大小上限（字节）；不传或 ≤0 不限制，由分片数与请求体上限约束。 */
@@ -24,7 +25,7 @@ export interface ChunkUploadProps {
 
 /** 切片上传组件，基于 antd Upload + 自定义请求。关闭界面不会中断进行中的上传。 */
 export function ChunkUpload({
-  mode = StorageMode.File,
+  type,
   accept,
   className,
   maxSize = 0,
@@ -77,7 +78,7 @@ export function ChunkUpload({
       setPercent(0)
     }
     void uploadFileByChunk(raw, {
-      mode,
+      type,
       chunkSize,
       onProgress: (next) => {
         if (!mountedRef.current) {

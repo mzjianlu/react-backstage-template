@@ -1,6 +1,6 @@
 import { menus } from "@/router/menus";
 import { Founder } from "@/constants/enums/founder";
-import { StorageMode } from "@/types/file";
+import { UploadType } from "@/constants/enums/upload";
 import { MenuType, type Menu } from "@/types/menu";
 import type { Role, RolePageQuery } from "@/types/role";
 import type { User, UserPageQuery } from "@/types/user";
@@ -373,6 +373,7 @@ export async function handle(req: Request) {
     case "POST /file/chunk/merge": {
       const entry = uploads.get(body.hash);
       if (!entry || entry.chunks.size < body.total) return fail("缺少上传分片");
+      if (body.type !== UploadType.Local) return fail("上传类型不合法");
       const ordered = Array.from(
         { length: body.total },
         (_, index) => entry.chunks.get(index)!,
@@ -394,7 +395,7 @@ export async function handle(req: Request) {
           .pop()
           ?.toLowerCase() ?? "bin";
       let filePath = `/__mock/files/${body.hash}.${ext}`;
-      if (body.mode === StorageMode.Avatar) {
+      if (["jpg", "jpeg", "png", "webp", "gif"].includes(ext)) {
         const format = ["png", "webp", "gif"].includes(ext) ? ext : "jpeg";
         filePath = "data:image/" + format + ";base64," + bytesToBase64(merged);
         current.avatar = filePath;
@@ -403,7 +404,6 @@ export async function handle(req: Request) {
         id: nextId(),
         name: body.orig_name,
         orig_name: body.orig_name,
-        mode: body.mode,
         path: filePath,
         size: body.size,
         ext,

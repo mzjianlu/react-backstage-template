@@ -3,7 +3,7 @@ import { App, Button, Form, Input } from 'antd'
 import { useEffect, useState } from 'react'
 import { UserAvatar } from '@/components/UserAvatar'
 import { Permission } from '@/components/Permission'
-import { ChunkUpload, StorageMode } from '@/components/ChunkUpload'
+import { ChunkUpload, UploadType } from '@/components/ChunkUpload'
 import { useUserStore } from '@/stores'
 import { chinesePhonePattern } from '@/constants/regex'
 import { getCurrentUser, updateProfile } from '@/services/user'
@@ -90,7 +90,7 @@ export default function BasicPage() {
           <Permission code="user:update">
             <ChunkUpload
               className="items-center"
-              mode={StorageMode.Avatar}
+              type={UploadType.Local}
               accept={avatarAccept.join(',')}
               validateFile={(file) => {
                 if (!avatarAccept.includes(file.type)) {
