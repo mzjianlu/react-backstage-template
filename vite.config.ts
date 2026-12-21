@@ -51,4 +51,10 @@ export default defineConfig({
       '@': path.resolve(root, 'src'),
     },
   },
+  server: {
+    host: '0.0.0.0',
+  },
+  preview: {
+    host: '0.0.0.0',
+  },
 })
