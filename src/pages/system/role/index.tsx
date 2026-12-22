@@ -1,6 +1,7 @@
 import { Input, Select } from 'antd'
 import { useMemo, useState } from 'react'
-import { PageTable, SearchField } from '@/components/PageTable'
+import { PageTable } from '@/components/PageTable'
+import { SearchField, SearchForm } from '@/components/SearchForm'
 import { statusOptions } from '@/constants/enums'
 import { useMessage } from '@/hooks/useMessage'
 import { isAdminRole } from '@/utils/admin'
@@ -33,44 +34,41 @@ export default function RolePage() {
   )
 
   return (
-    <PageTable<Role, RolePageQuery>
-      rowKey="id"
-      columns={columns}
-      request={getRolePage}
-      title={"角色表格"}
-      input={input}
-      refresh={refresh}
-      search={{
-        onSearch: setInput,
-        children: (
-          <>
-            <SearchField name="name" label="角色名称">
-              <Input placeholder="请输入" allowClear />
-            </SearchField>
-            <SearchField name="code" label="角色编码">
-              <Input placeholder="请输入" allowClear />
-            </SearchField>
-            <SearchField name="status" label="状态">
-              <Select placeholder="请选择" allowClear options={statusOptions} />
-            </SearchField>
-          </>
-        ),
-      }}
-      rowSelection={{
-        getCheckboxProps: (record) => ({
-          disabled: isAdminRole(record.code),
-        }),
-      }}
-      batchActions={({ selectedRowKeys, onCleanSelected }) => (
-        <RoleBatchDelete
-          ids={selectedRowKeys.map(String)}
-          onDeleted={() => {
-            onCleanSelected()
-            reload()
-          }}
-        />
-      )}
-      actions={<RoleCreateAction onCreated={reload} />}
-    />
+    <div className="app-list app-stack flex h-full min-h-0 flex-col overflow-hidden">
+      <SearchForm<RolePageQuery> onSearch={setInput}>
+        <SearchField name="name" label="角色名称">
+          <Input placeholder="请输入" allowClear />
+        </SearchField>
+        <SearchField name="code" label="角色编码">
+          <Input placeholder="请输入" allowClear />
+        </SearchField>
+        <SearchField name="status" label="状态">
+          <Select placeholder="请选择" allowClear options={statusOptions} />
+        </SearchField>
+      </SearchForm>
+      <PageTable<Role, RolePageQuery>
+        rowKey="id"
+        columns={columns}
+        request={getRolePage}
+        title={"角色列表"}
+        input={input}
+        refresh={refresh}
+        rowSelection={{
+          getCheckboxProps: (record) => ({
+            disabled: isAdminRole(record.code),
+          }),
+        }}
+        batchActions={({ selectedRowKeys, onCleanSelected }) => (
+          <RoleBatchDelete
+            ids={selectedRowKeys.map(String)}
+            onDeleted={() => {
+              onCleanSelected()
+              reload()
+            }}
+          />
+        )}
+        actions={<RoleCreateAction onCreated={reload} />}
+      />
+    </div>
   )
 }

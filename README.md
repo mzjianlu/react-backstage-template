@@ -28,8 +28,8 @@ npx pnpm dev:mock
 | 要做的事 | 从哪里开始 |
 | --- | --- |
 | 查应用入口和全局配置 | [main.tsx](src/main.tsx) → [App.tsx](src/App.tsx) |
-| 新增业务页 | 参考[用户管理](src/pages/system/user/index.tsx)，在[菜单](src/router/menus.ts)和[路由](src/router/routes.tsx)核对路径，操作权限用 [Permission](src/components/Permission.tsx) |
-| 调整通用列表 | [PageTable](src/components/PageTable/PageTable.tsx) 负责筛选区、工具栏、表格、分页和批量操作栏 |
+| 新增业务页 | 参考[用户列表](src/pages/system/user/index.tsx)，在[菜单](src/router/menus.ts)和[路由](src/router/routes.tsx)核对路径，操作权限用 [Permission](src/components/Permission.tsx) |
+| 调整通用列表 | 页面顶层用 [SearchForm](src/components/SearchForm.tsx) 做筛选，[PageTable](src/components/PageTable/PageTable.tsx) 负责工具栏、表格、分页和批量操作栏 |
 | 对接接口 | [services](src/services/) 按资源组织请求，[types](src/types/) 放共享类型，[请求层](src/utils/request.ts)注入令牌、解包成功响应，鉴权请求遇到 401 时尝试刷新并重试一次 |
 | 调整共享状态 | [stores](src/stores/) 管理会话、用户、明暗模式和侧栏折叠等状态 |
 

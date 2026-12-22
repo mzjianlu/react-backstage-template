@@ -1,4 +1,5 @@
 import { menus } from "@/router/menus";
+import { englishLetterPattern } from "@/constants/regex";
 import { Founder } from "@/constants/enums/founder";
 import { UploadType } from "@/constants/enums/upload";
 import { MenuType, type Menu } from "@/types/menu";
@@ -487,6 +488,8 @@ export async function handle(req: Request) {
       return reply();
     }
     case "POST /role": {
+      if (!englishLetterPattern.test(body.code ?? ""))
+        return fail("角色编码必须是英文");
       if (roles.some((r) => r.code === body.code))
         return fail("角色编码已存在");
       const role: Role = {

@@ -13,7 +13,7 @@ export const menus: Menu[] = [
       {
         id: 'system-users',
         parent_id: 'system',
-        name: '用户管理',
+        name: '用户列表',
         type: MenuType.Menu,
         path: '/system/users',
         sort: 1,
@@ -55,7 +55,7 @@ export const menus: Menu[] = [
       {
         id: 'system-roles',
         parent_id: 'system',
-        name: '角色管理',
+        name: '角色列表',
         type: MenuType.Menu,
         path: '/system/roles',
         sort: 2,

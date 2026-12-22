@@ -145,9 +145,7 @@
 }
 .app-filters .ant-form-item-label label { color: var(--ty-muted); font-size: 13px; }
 .app-filters .ant-form-item-label label::after { content: ''; margin: 0 6px 0 0; }
-.app-filters .app-table-tools { display: contents; }
-.app-filters .app-table-tools > div:first-child {
-  order: -1;
+.app-list .app-table-tools > div:first-child {
   font-size: 20px;
   font-weight: 560;
   letter-spacing: -.015em;
@@ -185,8 +183,7 @@
 }
 @container (max-width: 1050px) {
   .app-filters > .ant-card-body { flex-wrap: wrap; gap: 10px; padding: 12px 16px !important; }
-  .app-filters .ant-form { order: 2; flex-basis: 100%; }
-  .app-filters .app-table-tools > .ant-space { margin-inline-start: auto; }
+  .app-filters .ant-form { flex-basis: 100%; }
 }
 @container (max-width: 760px) {
   .app-filters .ant-form > .ant-row > .ant-col { flex-basis: 42%; }

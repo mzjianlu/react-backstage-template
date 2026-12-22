@@ -1,6 +1,7 @@
 import { Button, Form, Input, Modal } from 'antd'
 import { useState } from 'react'
 import { Permission } from '@/components/Permission'
+import { englishLetterPattern } from '@/constants/regex'
 import { useMessage } from '@/hooks/useMessage'
 import { createRole } from '@/services/role'
 import { readApiError } from '@/types/http'
@@ -53,7 +54,14 @@ export function RoleCreateAction({ onCreated }: { onCreated: () => void }) {
           <Form.Item name="name" label={"角色名称"} rules={[{ required: true, message: "请输入角色名称" }]}>
             <Input placeholder={"请输入"} maxLength={64} allowClear />
           </Form.Item>
-          <Form.Item name="code" label={"角色编码"} rules={[{ required: true, message: "请输入角色编码" }]}>
+          <Form.Item
+            name="code"
+            label={"角色编码"}
+            rules={[
+              { required: true, message: "请输入角色编码" },
+              { pattern: englishLetterPattern, message: "角色编码必须是英文" },
+            ]}
+          >
             <Input placeholder={"请输入"} maxLength={64} allowClear />
           </Form.Item>
           <Form.Item name="description" label={"描述"}>

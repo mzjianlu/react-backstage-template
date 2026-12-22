@@ -79,7 +79,7 @@ spacing:
 - **主题**由[主题包入口](src/theme/themes/index.ts)导出，保留主题 ID 并按需加载。主题包只依赖包内文件与外部依赖。[宿主](src/theme/provider.tsx)负责注册、偏好、样式挂载和清理。设置页保留主色偏好，不展示主题风格。
 - **样式**优先继承 [Ant Design 主题](src/App.tsx)。自定义区域通过 `theme.useToken()` 读取 `colorBgContainer`、`colorText`、`colorBorderSecondary` 等语义色。业务页避免写死颜色、圆角、阴影和侧栏宽度。
 - **页面**由[后台布局](src/layouts/AdminLayout/index.tsx)提供面包屑与 `--app-page-padding`。区块沿用[通用样式](src/theme/theme.css)中的 `.app-block-title`、`.app-block-body` 和 `.app-stack`，自定义间距使用 `var(--app-gap)`。
-- **列表**参考[用户管理](src/pages/system/user/index.tsx)，复用 [PageTable](src/components/PageTable/PageTable.tsx) 的筛选、工具栏、选择、分页和刷新机制。保留昵称与手机号独立查询、角色多选、状态筛选。单行操作放在行末，批量操作随选择出现。权限与禁用规则沿用业务逻辑。
+- **列表**参考[用户列表](src/pages/system/user/index.tsx)。页面顶层放 [SearchForm](src/components/SearchForm.tsx)，下方复用 [PageTable](src/components/PageTable/PageTable.tsx) 的工具栏、选择、分页和刷新机制。保留昵称与手机号独立查询、角色多选、状态筛选。单行操作放在行末，批量操作随选择出现。权限与禁用规则沿用业务逻辑。
 - **数据**保留业务所需的时间精度。缩略文本用 [EllipsisTooltip](src/components/EllipsisTooltip.tsx)，列设置 `ellipsis: { showTitle: false }`。普通空值用 [EmptyText](src/components/EmptyText.tsx)，默认显示「——」，空值不显示复制按钮。
 - **弹窗**参考[创建用户](src/pages/system/user/components/CreateUserModal.tsx)。短表单纵向排列，校验提示靠近字段，提交时确认按钮显示加载状态，失败时保留输入。
 - **设置页**参考[基本资料](src/pages/system/settings/basic/index.tsx)，限制表单阅读宽度，空间不足时允许相邻区域换行。

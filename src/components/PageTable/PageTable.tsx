@@ -3,7 +3,6 @@ import { Alert, Button, Card, Checkbox, Dropdown, Space, Table, Tooltip, theme a
 import type { TableColumnsType, TableProps } from 'antd'
 import type { Key, ReactNode } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { SearchForm, type SearchFormProps } from './SearchForm'
 import { useMessage } from '@/hooks/useMessage'
 import { readApiError, type ApiBody, type ListRequest, type Page, type PageRequest } from '@/types/http'
 import { useThemeStore } from '@/stores'
@@ -12,7 +11,6 @@ type PageTableBase<T extends object, Q> = Omit<
   TableProps<T>,
   'dataSource' | 'loading' | 'pagination' | 'onChange' | 'size' | 'title' | 'rowSelection'
 > & {
-  search?: SearchFormProps<Q>
   input?: Q
   title?: ReactNode
   actions?: ReactNode
@@ -40,7 +38,6 @@ const defaultSize = 20
 export default function PageTable<T extends object, Q = unknown>(props: PageTableProps<T, Q>) {
   const {
     request,
-    search,
     input,
     columns,
     title,
@@ -244,18 +241,12 @@ export default function PageTable<T extends object, Q = unknown>(props: PageTabl
   )
 
   return (
-    <div className={`app-list app-stack h-full min-h-0 overflow-hidden${batchActionNodes != null ? ' pb-14' : ''}`}>
-      {search ? (
-        <Card className="app-filters shrink-0" styles={{ body: { padding: 'var(--app-gap, 16px)' } }}>
-          <SearchForm {...search} />
-          {toolbar}
-        </Card>
-      ) : null}
+    <div className={`app-list flex h-full min-h-0 flex-1 flex-col overflow-hidden${batchActionNodes != null ? ' pb-14' : ''}`}>
       <Card
         className="flex h-full min-h-0 flex-1 flex-col overflow-hidden"
         classNames={{ body: 'flex min-h-0 flex-1 flex-col overflow-hidden p-0' }}
       >
-        {!search && toolbar}
+        {toolbar}
         {showSelectionBar ? (
           <div className="shrink-0" style={{ paddingInline: 'var(--app-gap, 16px)', paddingTop: 'var(--app-gap, 16px)' }}>
             <Alert
