@@ -1,13 +1,15 @@
-import { App, Button, Form, Input, Modal } from 'antd'
+import { Button, Form, Input, Modal } from 'antd'
 import { useEffect, useState } from 'react'
 import { Permission } from '@/components/Permission'
+import { useMessage } from '@/hooks/useMessage'
 import { isAdminRole } from '@/utils/admin'
 import type { Role } from '@/types/role'
 import { updateRole } from '@/services/role'
+import { readApiError } from '@/types/http'
 
 /** 行操作：编辑角色。 */
 export function RoleEditOperation({ role, onUpdated }: { role: Role; onUpdated: () => void }) {
-  const { message } = App.useApp()
+  const message = useMessage()
   const [form] = Form.useForm<{ name: string; code: string; description?: string }>()
   const [open, setOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -24,16 +26,17 @@ export function RoleEditOperation({ role, onUpdated }: { role: Role; onUpdated: 
   async function onSubmit(values: { name: string; description?: string }) {
     setSubmitting(true)
     try {
-      await updateRole({
+      const payload = await updateRole({
         id: role.id,
         name: values.name,
         description: values.description,
       })
-      message.success("更新成功")
+      message(payload.type, payload.message)
       onUpdated()
       setOpen(false)
     } catch (err) {
-      message.error(err instanceof Error ? err.message : "更新角色失败")
+      const failed = readApiError(err, "更新角色失败")
+      message(failed.type, failed.message)
       throw err
     } finally {
       setSubmitting(false)

@@ -1,15 +1,17 @@
-import { App, Button, Form, Input, Modal, Select } from 'antd'
+import { Button, Form, Input, Modal, Select } from 'antd'
 import { useEffect, useState } from 'react'
 import { Permission } from '@/components/Permission'
 import { Founder } from '@/constants/enums'
 import { chinesePhonePattern } from '@/constants/regex'
+import { useMessage } from '@/hooks/useMessage'
 import { useRoleOptions } from '../useRoleOptions'
 import { updateUser } from '@/services/user'
+import { readApiError } from '@/types/http'
 import type { UserUpdateRequest, User } from '@/types/user'
 
 /** 行操作：编辑用户。 */
 export function UserEditOperation({ user, onUpdated }: { user: User; onUpdated: () => void }) {
-  const { message } = App.useApp()
+  const message = useMessage()
   const [form] = Form.useForm<Omit<UserUpdateRequest, 'id'>>()
   const [open, setOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -27,17 +29,18 @@ export function UserEditOperation({ user, onUpdated }: { user: User; onUpdated: 
   async function onSubmit(values: Omit<UserUpdateRequest, 'id'>) {
     setSubmitting(true)
     try {
-      await updateUser({
+      const payload = await updateUser({
         id: user.id,
         nickname: values.nickname,
         phone: values.phone,
         roles: values.roles,
       })
-      message.success("更新成功")
+      message(payload.type, payload.message)
       onUpdated()
       setOpen(false)
     } catch (err) {
-      message.error(err instanceof Error ? err.message : "更新用户失败")
+      const failed = readApiError(err, "更新用户失败")
+      message(failed.type, failed.message)
       throw err
     } finally {
       setSubmitting(false)

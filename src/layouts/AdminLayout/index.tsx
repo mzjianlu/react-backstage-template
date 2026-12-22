@@ -39,8 +39,8 @@ export default function AppLayout() {
   useEffect(() => {
     let cancelled = false
     getCurrentUser()
-      .then((user) => {
-        if (!cancelled) setUser(user)
+      .then((payload) => {
+        if (!cancelled) setUser(payload.data)
       })
       .catch(() => {})
       .finally(() => {

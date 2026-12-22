@@ -1,11 +1,13 @@
-import { App, Button, Form, Input, Tabs } from 'antd'
+import { Button, Form, Input, Tabs } from 'antd'
 import { LottieSvg } from 'lottie-react'
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import AuthScreen from '@/layouts/AuthLayout'
+import { useMessage } from '@/hooks/useMessage'
 import { useTokenStore } from '@/stores/token'
 import { useUserStore } from '@/stores/user'
 import { login } from '@/services/auth'
+import { readApiError } from '@/types/http'
 import loginAnimation from './login.json'
 
 type PasswordForm = {
@@ -14,7 +16,7 @@ type PasswordForm = {
 }
 
 export default function LoginPage() {
-  const { message } = App.useApp()
+  const message = useMessage()
   const navigate = useNavigate()
   const token = useTokenStore((state) => state.token)
   const [submitting, setSubmitting] = useState(false)
@@ -26,12 +28,14 @@ export default function LoginPage() {
   async function onPasswordLogin(values: PasswordForm) {
     setSubmitting(true)
     try {
-      const data = await login({ phone: values.phone, password: values.password })
-      useTokenStore.getState().setToken(data.token, data.refresh_token)
-      useUserStore.getState().setUser(data.user)
+      const payload = await login({ phone: values.phone, password: values.password })
+      message(payload.type, payload.message)
+      useTokenStore.getState().setToken(payload.data.token, payload.data.refresh_token)
+      useUserStore.getState().setUser(payload.data.user)
       navigate('/', { replace: true })
     } catch (err) {
-      message.error(err instanceof Error ? err.message : "登录失败")
+      const failed = readApiError(err, "登录失败")
+      message(failed.type, failed.message)
     } finally {
       setSubmitting(false)
     }

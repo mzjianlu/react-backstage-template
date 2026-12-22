@@ -1,12 +1,14 @@
-import { App, Button, Modal, Spin, Tree } from 'antd'
+import { Button, Modal, Spin, Tree } from 'antd'
 import type { TreeDataNode, TreeProps } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { Permission } from '@/components/Permission'
+import { useMessage } from '@/hooks/useMessage'
 import { isAdminRole } from '@/utils/admin'
 import { getMenuTree } from '@/services/menu'
 import type { Menu } from '@/types/menu'
 import type { Role } from '@/types/role'
 import { updateRoleMenus } from '@/services/role'
+import { readApiError } from '@/types/http'
 
 function toTreeData(menus: Menu[]): TreeDataNode[] {
   return menus.map((menu) => ({
@@ -55,7 +57,7 @@ function menuIdsWithAncestors(menus: Menu[], checked: Set<string>): string[] {
 
 /** 行操作：配置角色菜单。 */
 export function RoleMenusOperation({ role, onSaved }: { role: Role; onSaved: () => void }) {
-  const { message } = App.useApp()
+  const message = useMessage()
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -74,9 +76,9 @@ export function RoleMenusOperation({ role, onSaved }: { role: Role; onSaved: () 
     let cancelled = false
     setLoading(true)
     getMenuTree()
-      .then((data) => {
+      .then((payload) => {
         if (cancelled) return
-        const menus = data ?? []
+        const menus = payload.data ?? []
         const saved = new Set((role.menus ?? []).map((menu) => menu.id))
         setTree(menus)
         setCheckedKeys(leafIds(menus).filter((id) => saved.has(id)))
@@ -84,7 +86,8 @@ export function RoleMenusOperation({ role, onSaved }: { role: Role; onSaved: () 
       .catch((err: unknown) => {
         if (cancelled) return
         setTree([])
-        message.error(err instanceof Error ? err.message : "获取菜单树失败")
+        const failed = readApiError(err, "获取菜单树失败")
+        message(failed.type, failed.message)
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -109,15 +112,16 @@ export function RoleMenusOperation({ role, onSaved }: { role: Role; onSaved: () 
   async function onOk() {
     setSubmitting(true)
     try {
-      await updateRoleMenus({
+      const payload = await updateRoleMenus({
         id: role.id,
         menu_ids: menuIdsWithAncestors(tree, new Set(checkedKeys)),
       })
-      message.success("保存成功")
+      message(payload.type, payload.message)
       onSaved()
       setOpen(false)
     } catch (err) {
-      message.error(err instanceof Error ? err.message : "修改角色菜单失败")
+      const failed = readApiError(err, "修改角色菜单失败")
+      message(failed.type, failed.message)
     } finally {
       setSubmitting(false)
     }

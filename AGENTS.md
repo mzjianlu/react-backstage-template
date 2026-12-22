@@ -11,7 +11,7 @@
 
 - 页面入口放在 `src/pages/<业务路径>/index.tsx`。拆出的页面私有组件放在同级 `components/`，跨页面复用的组件放在 `src/components/`。页面间不引用彼此的私有实现。
 - 接口按业务资源放在 `src/services/`，请求、响应和共享业务类型放在 `src/types/`。页面和组件私有类型就近定义。
-- 接口调用使用 `src/utils/request.ts`，由请求层统一注入令牌、刷新登录态、处理业务错误并解包响应。
+- 接口调用使用 `src/utils/request.ts`，由请求层统一注入令牌、刷新登录态并处理业务错误。成功时返回完整响应。`await` 用 `payload` 接住，业务数据从 `payload.data` 读取，提示用 `src/hooks/useMessage.ts` 按 `payload.type` 和 `payload.message` 弹出。
 - 页面临时状态用 React 局部状态，表单用 Ant Design Form，跨页面共享状态复用 `src/stores/` 中的 Zustand Store。
 
 ## 架构边界

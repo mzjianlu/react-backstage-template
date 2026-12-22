@@ -4,19 +4,24 @@ import { useNavigate } from 'react-router'
 import { UserAvatar } from '@/components/UserAvatar'
 import { useTokenStore } from '@/stores/token'
 import { useUserStore } from '@/stores/user'
+import { useMessage } from '@/hooks/useMessage'
 import { logout } from '@/services/auth'
+import { readApiError } from '@/types/http'
 
 const profilePath = '/system/settings/basic'
 
 export default function UserMenu() {
   const navigate = useNavigate()
   const user = useUserStore((state) => state.user)
+  const message = useMessage()
 
   async function onLogout() {
     try {
-      await logout()
-    } catch {
-      // 接口失败也继续退出本地登录状态。
+      const payload = await logout()
+      message(payload.type, payload.message)
+    } catch (err) {
+      const failed = readApiError(err, '退出登录失败')
+      message(failed.type, failed.message)
     }
     useTokenStore.getState().clearToken()
     useUserStore.getState().clearUser()

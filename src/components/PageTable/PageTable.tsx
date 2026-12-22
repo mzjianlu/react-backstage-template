@@ -1,10 +1,11 @@
 import { ReloadOutlined, SettingOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Card, Checkbox, Dropdown, Space, Table, Tooltip, theme as antdTheme } from 'antd'
+import { Alert, Button, Card, Checkbox, Dropdown, Space, Table, Tooltip, theme as antdTheme } from 'antd'
 import type { TableColumnsType, TableProps } from 'antd'
 import type { Key, ReactNode } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { SearchForm, type SearchFormProps } from './SearchForm'
-import type { ListRequest, Page, PageRequest } from '@/types/http'
+import { useMessage } from '@/hooks/useMessage'
+import { readApiError, type ApiBody, type ListRequest, type Page, type PageRequest } from '@/types/http'
 import { useThemeStore } from '@/stores'
 
 type PageTableBase<T extends object, Q> = Omit<
@@ -23,11 +24,11 @@ type PageTableBase<T extends object, Q> = Omit<
 type PageTableProps<T extends object, Q = unknown> =
   | (PageTableBase<T, Q> & {
       pagination?: true
-      request: (params: PageRequest<Q>) => Promise<Page<T>>
+      request: (params: PageRequest<Q>) => Promise<ApiBody<Page<T>>>
     })
   | (PageTableBase<T, Q> & {
       pagination: false
-      request: (params: ListRequest<Q>) => Promise<T[]>
+      request: (params: ListRequest<Q>) => Promise<ApiBody<T[]>>
     })
 
 function columnKey<T>(col: TableColumnsType<T>[number]) {
@@ -53,7 +54,7 @@ export default function PageTable<T extends object, Q = unknown>(props: PageTabl
     ...tableProps
   } = props
   const paged = pagination !== false
-  const { message } = App.useApp()
+  const message = useMessage()
   const { token } = antdTheme.useToken()
   const [current, setCurrent] = useState(1)
   const [size, setSize] = useState(defaultSize)
@@ -107,11 +108,12 @@ export default function PageTable<T extends object, Q = unknown>(props: PageTabl
   useEffect(() => {
     let cancelled = false
     const load = paged
-      ? (request as (params: PageRequest<Q>) => Promise<Page<T>>)({ current, size, input })
-      : (request as (params: ListRequest<Q>) => Promise<T[]>)({ input })
+      ? (request as (params: PageRequest<Q>) => Promise<ApiBody<Page<T>>>)({ current, size, input })
+      : (request as (params: ListRequest<Q>) => Promise<ApiBody<T[]>>)({ input })
     load
-      .then((data) => {
+      .then((payload) => {
         if (cancelled) return
+        const data = payload.data
         if (Array.isArray(data)) {
           setRecords(data)
           setTotal(data.length)
@@ -124,7 +126,8 @@ export default function PageTable<T extends object, Q = unknown>(props: PageTabl
         if (cancelled) return
         setRecords([])
         setTotal(0)
-        message.error(err instanceof Error ? err.message : "加载失败")
+        const failed = readApiError(err, "加载失败")
+        message(failed.type, failed.message)
       })
       .finally(() => {
         if (!cancelled) setLoading(false)

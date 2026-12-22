@@ -1,14 +1,16 @@
-import { App, Button, Form, Input, Modal, Select } from 'antd'
+import { Button, Form, Input, Modal, Select } from 'antd'
 import { useState } from 'react'
 import { Permission } from '@/components/Permission'
 import { chinesePhonePattern } from '@/constants/regex'
+import { useMessage } from '@/hooks/useMessage'
 import { useRoleOptions } from '../useRoleOptions'
 import { createUser } from '@/services/user'
+import { readApiError } from '@/types/http'
 import type { UserCreateRequest } from '@/types/user'
 
 /** 表格工具栏：创建用户。 */
 export function UserCreateAction({ onCreated }: { onCreated: () => void }) {
-  const { message } = App.useApp()
+  const message = useMessage()
   const [form] = Form.useForm<UserCreateRequest>()
   const [open, setOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -17,17 +19,18 @@ export function UserCreateAction({ onCreated }: { onCreated: () => void }) {
   async function onSubmit(values: UserCreateRequest) {
     setSubmitting(true)
     try {
-      await createUser({
+      const payload = await createUser({
         phone: values.phone,
         nickname: values.nickname,
         roles: values.roles,
       })
-      message.success("创建成功")
+      message(payload.type, payload.message)
       form.resetFields()
       onCreated()
       setOpen(false)
     } catch (err) {
-      message.error(err instanceof Error ? err.message : "创建用户失败")
+      const failed = readApiError(err, "创建用户失败")
+      message(failed.type, failed.message)
     } finally {
       setSubmitting(false)
     }

@@ -73,13 +73,13 @@ export async function uploadFileByChunk(
   const total = Math.max(1, Math.ceil(file.size / chunkSize))
   const hash = await fileUploadHash(file)
 
-  const init = await initChunkUpload({
+  const payload = await initChunkUpload({
     hash,
     size: file.size,
     chunk_size: chunkSize,
     total,
   })
-  const uploaded = new Set(init.uploaded ?? [])
+  const uploaded = new Set(payload.data.uploaded ?? [])
   const pending = Array.from({ length: total }, (_, index) => index).filter((index) => !uploaded.has(index))
 
   let finished = uploaded.size
@@ -96,11 +96,14 @@ export async function uploadFileByChunk(
     report()
   })
 
-  return mergeChunkUpload({
-    hash,
-    orig_name: file.name,
-    size: file.size,
-    total,
-    type: options.type,
-  })
+  {
+    const payload = await mergeChunkUpload({
+      hash,
+      orig_name: file.name,
+      size: file.size,
+      total,
+      type: options.type,
+    })
+    return payload.data
+  }
 }

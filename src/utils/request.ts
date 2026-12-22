@@ -2,7 +2,7 @@ import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from 
 import type { RefreshTokenRequest, RefreshTokenResponse } from '@/types/auth'
 import { useTokenStore } from '@/stores/token'
 import { useUserStore } from '@/stores/user'
-import type { ApiBody } from '@/types/http'
+import { ApiCode, ApiError, ApiType, type ApiBody } from '@/types/http'
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -34,15 +34,15 @@ http.interceptors.request.use((config) => {
 
 /** 刷新访问令牌。使用独立 axios，避免走带鉴权拦截器的实例。 */
 async function refreshToken(data: RefreshTokenRequest): Promise<RefreshTokenResponse> {
-  const { data: body } = await axios.post<ApiBody<RefreshTokenResponse>>(
+  const { data: payload } = await axios.post<ApiBody<RefreshTokenResponse>>(
     `${baseURL}/refresh/token`,
     data,
     { timeout: 10000 },
   )
-  if (body.code !== 0 || !body.data?.token) {
-    throw new Error(body.message || '刷新令牌失败')
+  if (payload.code !== ApiCode.Success || !payload.data?.token) {
+    throw new ApiError(payload.type ?? ApiType.Error, payload.message || '刷新令牌失败')
   }
-  return body.data
+  return payload.data
 }
 
 let refreshing: Promise<string> | null = null
@@ -70,12 +70,11 @@ function refreshOnce() {
 
 http.interceptors.response.use(
   (response) => {
-    const body = response.data as ApiBody<unknown>
-    if (body && typeof body === 'object' && 'code' in body) {
-      if (body.code !== 0) {
-        return Promise.reject(new Error(body.message || '请求失败'))
+    const payload = response.data as ApiBody<unknown>
+    if (payload && typeof payload === 'object' && 'code' in payload) {
+      if (payload.code !== ApiCode.Success) {
+        return Promise.reject(new ApiError(payload.type ?? ApiType.Error, payload.message || '请求失败'))
       }
-      response.data = body.data
     }
     return response
   },
@@ -110,12 +109,16 @@ http.interceptors.response.use(
       typeof data === 'string'
         ? data
         : (data as ApiBody<unknown> | undefined)?.message
-    return Promise.reject(new Error(message || '请求失败'))
+    const type =
+      data && typeof data === 'object' && 'type' in data
+        ? Number((data as ApiBody<unknown>).type)
+        : ApiType.Error
+    return Promise.reject(new ApiError(Number.isFinite(type) ? type : ApiType.Error, message || '请求失败'))
   },
 )
 
 export function request<T>(config: AxiosRequestConfig) {
-  return http.request<T>(config).then((response) => response.data)
+  return http.request<ApiBody<T>>(config).then((response) => response.data)
 }
 
 export function get<T>(url: string, config?: AxiosRequestConfig) {

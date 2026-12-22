@@ -1,12 +1,15 @@
 import { App, Button } from 'antd'
 import { Permission } from '@/components/Permission'
+import { useMessage } from '@/hooks/useMessage'
 import { isAdminRole } from '@/utils/admin'
 import type { Role } from '@/types/role'
 import { bulkDeleteRole, deleteRole } from '@/services/role'
+import { readApiError } from '@/types/http'
 
 /** 行操作：删除单个角色。 */
 export function RoleDeleteOperation({ role, onDeleted }: { role: Role; onDeleted: () => void }) {
-  const { message, modal } = App.useApp()
+  const { modal } = App.useApp()
+  const message = useMessage()
 
   return (
     <Permission code="role:delete">
@@ -22,11 +25,12 @@ export function RoleDeleteOperation({ role, onDeleted }: { role: Role; onDeleted
             okButtonProps: { danger: true },
             onOk: async () => {
               try {
-                await deleteRole({ id: role.id })
-                message.success("删除成功")
+                const payload = await deleteRole({ id: role.id })
+                message(payload.type, payload.message)
                 onDeleted()
               } catch (err) {
-                message.error(err instanceof Error ? err.message : "删除角色失败")
+                const failed = readApiError(err, "删除角色失败")
+                message(failed.type, failed.message)
                 throw err
               }
             },
@@ -41,7 +45,8 @@ export function RoleDeleteOperation({ role, onDeleted }: { role: Role; onDeleted
 
 /** 多选：批量删除角色，走 /role/bulk。 */
 export function RoleBatchDelete({ ids, onDeleted }: { ids: string[]; onDeleted: () => void }) {
-  const { message, modal } = App.useApp()
+  const { modal } = App.useApp()
+  const message = useMessage()
 
   return (
     <Permission code="role:delete">
@@ -54,11 +59,12 @@ export function RoleBatchDelete({ ids, onDeleted }: { ids: string[]; onDeleted: 
             okButtonProps: { danger: true },
             onOk: async () => {
               try {
-                await bulkDeleteRole({ ids })
-                message.success("删除成功")
+                const payload = await bulkDeleteRole({ ids })
+                message(payload.type, payload.message)
                 onDeleted()
               } catch (err) {
-                message.error(err instanceof Error ? err.message : "删除角色失败")
+                const failed = readApiError(err, "删除角色失败")
+                message(failed.type, failed.message)
                 throw err
               }
             },

@@ -1,12 +1,15 @@
 import { App, Button } from 'antd'
 import { Permission } from '@/components/Permission'
 import { Founder } from '@/constants/enums'
+import { useMessage } from '@/hooks/useMessage'
 import { bulkDeleteUser, deleteUser } from '@/services/user'
+import { readApiError } from '@/types/http'
 import type { User } from '@/types/user'
 
 /** 行操作：删除单个用户。 */
 export function UserDeleteOperation({ user, onDeleted }: { user: User; onDeleted: () => void }) {
-  const { message, modal } = App.useApp()
+  const { modal } = App.useApp()
+  const message = useMessage()
 
   return (
     <Permission code="user:delete">
@@ -22,11 +25,12 @@ export function UserDeleteOperation({ user, onDeleted }: { user: User; onDeleted
             okButtonProps: { danger: true },
             onOk: async () => {
               try {
-                await deleteUser({ id: user.id })
-                message.success("删除成功")
+                const payload = await deleteUser({ id: user.id })
+                message(payload.type, payload.message)
                 onDeleted()
               } catch (err) {
-                message.error(err instanceof Error ? err.message : "删除用户失败")
+                const failed = readApiError(err, "删除用户失败")
+                message(failed.type, failed.message)
                 throw err
               }
             },
@@ -41,7 +45,8 @@ export function UserDeleteOperation({ user, onDeleted }: { user: User; onDeleted
 
 /** 多选：批量删除用户，走 /user/bulk。 */
 export function UserBatchDelete({ ids, onDeleted }: { ids: string[]; onDeleted: () => void }) {
-  const { message, modal } = App.useApp()
+  const { modal } = App.useApp()
+  const message = useMessage()
 
   return (
     <Permission code="user:delete">
@@ -54,11 +59,12 @@ export function UserBatchDelete({ ids, onDeleted }: { ids: string[]; onDeleted: 
             okButtonProps: { danger: true },
             onOk: async () => {
               try {
-                await bulkDeleteUser({ ids })
-                message.success("删除成功")
+                const payload = await bulkDeleteUser({ ids })
+                message(payload.type, payload.message)
                 onDeleted()
               } catch (err) {
-                message.error(err instanceof Error ? err.message : "删除用户失败")
+                const failed = readApiError(err, "删除用户失败")
+                message(failed.type, failed.message)
                 throw err
               }
             },

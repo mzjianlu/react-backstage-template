@@ -1,12 +1,14 @@
-import { App, Button, Form, Input, Modal } from 'antd'
+import { Button, Form, Input, Modal } from 'antd'
 import { useState } from 'react'
 import { Permission } from '@/components/Permission'
+import { useMessage } from '@/hooks/useMessage'
 import { createRole } from '@/services/role'
+import { readApiError } from '@/types/http'
 import type { RoleCreateRequest } from '@/types/role'
 
 /** 表格工具栏：创建角色。 */
 export function RoleCreateAction({ onCreated }: { onCreated: () => void }) {
-  const { message } = App.useApp()
+  const message = useMessage()
   const [form] = Form.useForm<RoleCreateRequest>()
   const [open, setOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -14,17 +16,18 @@ export function RoleCreateAction({ onCreated }: { onCreated: () => void }) {
   async function onSubmit(values: RoleCreateRequest) {
     setSubmitting(true)
     try {
-      await createRole({
+      const payload = await createRole({
         name: values.name,
         code: values.code,
         description: values.description,
       })
-      message.success("创建成功")
+      message(payload.type, payload.message)
       form.resetFields()
       onCreated()
       setOpen(false)
     } catch (err) {
-      message.error(err instanceof Error ? err.message : "创建角色失败")
+      const failed = readApiError(err, "创建角色失败")
+      message(failed.type, failed.message)
     } finally {
       setSubmitting(false)
     }

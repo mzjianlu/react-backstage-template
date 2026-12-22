@@ -1,9 +1,11 @@
-import { App, Button, Form, Input, theme as antdTheme } from 'antd'
+import { Button, Form, Input, theme as antdTheme } from 'antd'
 import { useRef, useState } from 'react'
 import AuthScreen from '@/layouts/AuthLayout'
 import { chinesePhonePattern } from '@/constants/regex'
+import { useMessage } from '@/hooks/useMessage'
 import { useInitStore } from '@/stores'
 import { createFounder } from '@/services/init'
+import { readApiError } from '@/types/http'
 
 type InitForm = {
   nickname: string
@@ -21,7 +23,7 @@ const steps = ['填写昵称和手机号', '完成后登录后台']
 
 export default function InitPage() {
   const { token } = antdTheme.useToken()
-  const { message } = App.useApp()
+  const message = useMessage()
   const setFounder = useInitStore((state) => state.setFounder)
   const [form] = Form.useForm<InitForm>()
   const summaryRef = useRef<HTMLDivElement>(null)
@@ -49,15 +51,16 @@ export default function InitPage() {
   async function onFinish(values: InitForm) {
     setSubmitting(true)
     try {
-      await createFounder({
+      const payload = await createFounder({
         phone: values.phone,
         nickname: values.nickname,
       })
-      message.success('初始化完成')
+      message(payload.type, payload.message)
       setProblems([])
       setFounder()
     } catch (err) {
-      message.error(err instanceof Error ? err.message : '初始化失败')
+      const failed = readApiError(err, '初始化失败')
+      message(failed.type, failed.message)
     } finally {
       setSubmitting(false)
     }

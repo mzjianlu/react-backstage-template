@@ -1,8 +1,10 @@
-import { App, Input, Select } from 'antd'
+import { Input, Select } from 'antd'
 import { useMemo, useState } from 'react'
 import { PageTable, SearchField } from '@/components/PageTable'
-import { Founder, Status, statusOptions } from '@/constants/enums'
+import { Founder, statusOptions } from '@/constants/enums'
+import { useMessage } from '@/hooks/useMessage'
 import { getUserPage, switchUserStatus } from '@/services/user'
+import { readApiError } from '@/types/http'
 import type { UserPageQuery, User } from '@/types/user'
 import { UserCreateAction } from './components/CreateUserModal'
 import { userColumns } from './columns'
@@ -10,7 +12,7 @@ import { UserBatchDelete } from './components/DeleteUserButton'
 import { useRoleOptions } from './useRoleOptions'
 
 export default function UserPage() {
-  const { message } = App.useApp()
+  const message = useMessage()
   const [input, setInput] = useState<UserPageQuery>()
   const [refresh, setRefresh] = useState(0)
   const reload = () => setRefresh((n) => n + 1)
@@ -19,11 +21,12 @@ export default function UserPage() {
     () =>
       userColumns(async (id, status) => {
         try {
-          await switchUserStatus({ id, status })
-          message.success(status === Status.Enabled ? "已启用" : "已禁用")
+          const payload = await switchUserStatus({ id, status })
+          message(payload.type, payload.message)
           reload()
         } catch (err) {
-          message.error(err instanceof Error ? err.message : "切换状态失败")
+          const failed = readApiError(err, "切换状态失败")
+          message(failed.type, failed.message)
           throw err
         }
       }, reload),

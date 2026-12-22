@@ -21,8 +21,8 @@ export const useInitStore = create<InitState>((set, get) => ({
     }
     set({ status: 'loading' })
     try {
-      const founder = await getInitStatus()
-      set({ founder, status: 'ready' })
+      const payload = await getInitStatus()
+      set({ founder: payload.data, status: 'ready' })
     } catch {
       set({ status: 'error' })
     }

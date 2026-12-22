@@ -1,12 +1,14 @@
-import { App, Button, Form, Input, Modal } from 'antd'
+import { Button, Form, Input, Modal } from 'antd'
 import { useState } from 'react'
 import { Permission } from '@/components/Permission'
+import { useMessage } from '@/hooks/useMessage'
 import { updatePassword } from '@/services/user'
+import { readApiError } from '@/types/http'
 import type { UserPasswordRequest } from '@/types/user'
 
 /** 账号密码的修改操作。 */
 export function PasswordModify() {
-  const { message } = App.useApp()
+  const message = useMessage()
   const [form] = Form.useForm<UserPasswordRequest>()
   const [open, setOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -14,11 +16,12 @@ export function PasswordModify() {
   async function onSubmit(values: UserPasswordRequest) {
     setSubmitting(true)
     try {
-      await updatePassword(values)
-      message.success("修改密码成功")
+      const payload = await updatePassword(values)
+      message(payload.type, payload.message)
       setOpen(false)
     } catch (err) {
-      message.error(err instanceof Error ? err.message : "修改密码失败")
+      const failed = readApiError(err, "修改密码失败")
+      message(failed.type, failed.message)
       throw err
     } finally {
       setSubmitting(false)

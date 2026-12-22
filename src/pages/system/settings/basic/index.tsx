@@ -1,19 +1,21 @@
 import { CameraOutlined } from '@ant-design/icons'
-import { App, Button, Form, Input } from 'antd'
+import { Button, Form, Input } from 'antd'
 import { useEffect, useState } from 'react'
 import { UserAvatar } from '@/components/UserAvatar'
 import { Permission } from '@/components/Permission'
 import { ChunkUpload, UploadType } from '@/components/ChunkUpload'
+import { useMessage } from '@/hooks/useMessage'
 import { useUserStore } from '@/stores'
 import { chinesePhonePattern } from '@/constants/regex'
 import { getCurrentUser, updateProfile } from '@/services/user'
+import { readApiError } from '@/types/http'
 import type { UserProfileRequest } from '@/types/user'
 
 const avatarAccept = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
 const maxAvatarBytes = 2 * 1024 * 1024
 
 export default function BasicPage() {
-  const { message } = App.useApp()
+  const message = useMessage()
   const user = useUserStore((state) => state.user)
   const setUser = useUserStore((state) => state.setUser)
   const [form] = Form.useForm<UserProfileRequest>()
@@ -32,15 +34,17 @@ export default function BasicPage() {
   async function onSubmit(values: UserProfileRequest) {
     setSubmitting(true)
     try {
-      const updated = await updateProfile({
+      const payload = await updateProfile({
         nickname: values.nickname,
         phone: values.phone,
       })
-      const current = await getCurrentUser()
-      setUser({ ...updated, avatar: current.avatar })
-      message.success("更新基本信息成功")
+      message(payload.type, payload.message)
+      const updated = payload.data
+      const currentPayload = await getCurrentUser()
+      setUser({ ...updated, avatar: currentPayload.data.avatar })
     } catch (err) {
-      message.error(err instanceof Error ? err.message : "更新基本信息失败")
+      const failed = readApiError(err, "更新基本信息失败")
+      message(failed.type, failed.message)
     } finally {
       setSubmitting(false)
     }
@@ -102,15 +106,17 @@ export default function BasicPage() {
               }}
               onSuccess={async () => {
                 try {
-                  const current = await getCurrentUser()
-                  setUser(current)
-                  message.success("头像已更新")
+                  const payload = await getCurrentUser()
+                  setUser(payload.data)
+                  message(payload.type, payload.message)
                 } catch (err) {
-                  message.error(err instanceof Error ? err.message : "上传头像失败")
+                  const failed = readApiError(err, "上传头像失败")
+                  message(failed.type, failed.message)
                 }
               }}
               onError={(err) => {
-                message.error(err.message || "上传头像失败")
+                const failed = readApiError(err, "上传头像失败")
+                message(failed.type, failed.message)
               }}
             >
               {({ uploading }) => (

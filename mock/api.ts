@@ -286,7 +286,16 @@ export async function handle(req: Request) {
   const url = new URL(req.url);
   const route = req.method + " " + url.pathname;
   function reply(data: unknown = null, message = "", status = 200) {
-    return Response.json({ code: message ? 1 : 0, message, data }, { status });
+    const failed = Boolean(message) || status !== 200;
+    return Response.json(
+      {
+        code: failed ? -1 : 0,
+        type: failed ? 3 : 1,
+        message: message || "success",
+        data,
+      },
+      { status },
+    );
   }
   const fail = (message: string, status = 200) => reply(null, message, status);
   const body = req.body && route !== "POST /file/chunk" ? await req.json() : {};
