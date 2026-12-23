@@ -64,6 +64,7 @@ const roles: Role[] = [
     code: "admin",
     description: "拥有系统全部菜单与操作权限",
     status: 1,
+    builtin: Founder.Yes,
     created_at: daysAgo(90, 9, 0),
     menus,
   },
@@ -73,6 +74,7 @@ const roles: Role[] = [
     code: "reader",
     description: "只读查看用户与角色列表",
     status: 1,
+    builtin: Founder.No,
     created_at: daysAgo(85, 10, 15),
     menus: selectedMenus([
       "system",
@@ -89,6 +91,7 @@ const roles: Role[] = [
     code: "operator",
     description: "负责日常账号新增与状态维护",
     status: 1,
+    builtin: Founder.No,
     created_at: daysAgo(60, 14, 30),
     menus: selectedMenus([
       "system",
@@ -107,6 +110,7 @@ const roles: Role[] = [
     code: "auditor",
     description: "核查账号与角色授权配置",
     status: 1,
+    builtin: Founder.No,
     created_at: daysAgo(45, 11, 20),
     menus: selectedMenus([
       "system",
@@ -123,6 +127,7 @@ const roles: Role[] = [
     code: "temp_guest",
     description: "阶段性外包协作角色（已停用）",
     status: 0,
+    builtin: Founder.No,
     created_at: daysAgo(30, 16, 45),
     menus: selectedMenus(["system", "system-users", "system-users-get"]),
   },
@@ -498,6 +503,7 @@ export async function handle(req: Request) {
         name: body.name,
         description: body.description ?? "",
         status: 1,
+        builtin: Founder.No,
         created_at: formatDateTime(new Date()),
         menus: [],
       };
@@ -508,7 +514,7 @@ export async function handle(req: Request) {
     case "PUT /role/menu":
     case "POST /role/switch": {
       const role = roles.find((r) => r.id === body.id);
-      if (!role || role.id === adminId) return fail("不能修改此角色");
+      if (!role || role.builtin === Founder.Yes) return fail("不能修改此角色");
       if (route === "PUT /role/menu") role.menus = selectedMenus(body.menu_ids);
       else if (route === "POST /role/switch") role.status = body.status;
       else
@@ -525,7 +531,9 @@ export async function handle(req: Request) {
       const ids: string[] = body.ids ?? [body.id];
       const deletingRole = route.startsWith("DELETE /role");
       if (
-        ids.includes(deletingRole ? adminId : current.id) ||
+        (deletingRole
+          ? roles.some((role) => ids.includes(role.id) && role.builtin === Founder.Yes)
+          : ids.includes(current.id)) ||
         (!deletingRole && founder && ids.includes(founder.id))
       )
         return fail("不能删除该项");

@@ -1,5 +1,5 @@
 import type { Menu } from '@/types/menu'
-import type { Status } from '@/constants/enums'
+import type { Founder, Status } from '@/constants/enums'
 
 export interface RolePageQuery {
   name?: string
@@ -44,5 +44,7 @@ export interface Role {
   description: string
   menus: Menu[]
   status: Status
+  /** 系统默认。1 为内置角色，不能编辑、改菜单、切换状态或删除。 */
+  builtin: Founder
   created_at: string
 }

@@ -2,8 +2,7 @@ import { EllipsisTooltip } from '@/components/EllipsisTooltip'
 import { EmptyText } from '@/components/EmptyText'
 import { Permission } from '@/components/Permission'
 import { StatusSwitch } from '@/components/PageTable'
-import { Status, statusText } from '@/constants/enums'
-import { isAdminRole } from '@/utils/admin'
+import { Founder, Status, statusText } from '@/constants/enums'
 import { Space } from 'antd'
 import type { TableColumnsType } from 'antd'
 import type { Role } from '@/types/role'
@@ -45,7 +44,7 @@ export function roleColumns(
         <Permission code="role:update" fallback={statusText(status)}>
           <StatusSwitch
             value={status}
-            disabled={isAdminRole(record.code)}
+            disabled={record.builtin === Founder.Yes}
             onChange={(next) => onSwitch(record.id, next)}
           />
         </Permission>

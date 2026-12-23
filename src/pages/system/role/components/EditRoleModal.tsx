@@ -1,8 +1,8 @@
 import { Button, Form, Input, Modal } from 'antd'
 import { useEffect, useState } from 'react'
 import { Permission } from '@/components/Permission'
+import { Founder } from '@/constants/enums'
 import { useMessage } from '@/hooks/useMessage'
-import { isAdminRole } from '@/utils/admin'
 import type { Role } from '@/types/role'
 import { updateRole } from '@/services/role'
 import { readApiError } from '@/types/http'
@@ -46,7 +46,7 @@ export function RoleEditOperation({ role, onUpdated }: { role: Role; onUpdated: 
   return (
     <>
       <Permission code="role:update">
-        <Button type="link" className="p-0" disabled={isAdminRole(role.code)} onClick={() => setOpen(true)}>
+        <Button type="link" className="p-0" disabled={role.builtin === Founder.Yes} onClick={() => setOpen(true)}>
           {"编辑"}
         </Button>
       </Permission>

@@ -2,9 +2,8 @@ import { Input, Select } from 'antd'
 import { useMemo, useState } from 'react'
 import { PageTable } from '@/components/PageTable'
 import { SearchField, SearchForm } from '@/components/SearchForm'
-import { statusOptions } from '@/constants/enums'
+import { Founder, statusOptions } from '@/constants/enums'
 import { useMessage } from '@/hooks/useMessage'
-import { isAdminRole } from '@/utils/admin'
 import { getRolePage, switchRoleStatus } from '@/services/role'
 import { readApiError } from '@/types/http'
 import type { Role, RolePageQuery } from '@/types/role'
@@ -55,7 +54,7 @@ export default function RolePage() {
         refresh={refresh}
         rowSelection={{
           getCheckboxProps: (record) => ({
-            disabled: isAdminRole(record.code),
+            disabled: record.builtin === Founder.Yes,
           }),
         }}
         batchActions={({ selectedRowKeys, onCleanSelected }) => (

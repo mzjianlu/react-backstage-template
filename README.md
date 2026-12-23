@@ -21,7 +21,7 @@ npx pnpm dev:mock
 | `npx pnpm build` | TypeScript 检查并构建到 `dist/` |
 | `npx pnpm preview` | 本地预览构建产物，需先构建，未启用 Mock |
 
-真实联调时，在 `.env` 中将 `VITE_BASE_URL` 指向接口根地址（如 `http://127.0.0.1:8080`），将 `VITE_ADMIN_ROLE_CODE` 设为后端的管理员角色编码。修改后重启开发服务。
+真实联调时，在 `.env` 中将 `VITE_BASE_URL` 指向接口根地址（如 `http://127.0.0.1:8080`）。修改后重启开发服务。系统默认角色由接口字段 `builtin` 标识。
 
 ## 代码入口
 

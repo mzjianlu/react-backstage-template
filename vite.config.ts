@@ -14,7 +14,6 @@ const mockApi: Plugin = {
   config: () => ({
     define: {
       'import.meta.env.VITE_BASE_URL': JSON.stringify('/__mock'),
-      'import.meta.env.VITE_ADMIN_ROLE_CODE': JSON.stringify('admin'),
     },
   }),
   configureServer(server) {

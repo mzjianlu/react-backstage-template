@@ -1,7 +1,7 @@
 import { App, Button } from 'antd'
 import { Permission } from '@/components/Permission'
+import { Founder } from '@/constants/enums'
 import { useMessage } from '@/hooks/useMessage'
-import { isAdminRole } from '@/utils/admin'
 import type { Role } from '@/types/role'
 import { bulkDeleteRole, deleteRole } from '@/services/role'
 import { readApiError } from '@/types/http'
@@ -17,7 +17,7 @@ export function RoleDeleteOperation({ role, onDeleted }: { role: Role; onDeleted
         type="link"
         danger
         className="p-0"
-        disabled={isAdminRole(role.code)}
+        disabled={role.builtin === Founder.Yes}
         onClick={() => {
           modal.confirm({
             title: "删除角色",
