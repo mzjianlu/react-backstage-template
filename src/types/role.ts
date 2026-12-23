@@ -44,7 +44,7 @@ export interface Role {
   description: string
   menus: Menu[]
   status: Status
-  /** 系统默认。1 为内置角色，不能编辑、改菜单、切换状态或删除。 */
+  /** 系统默认。1 为内置角色，不能编辑、切换状态或删除。 */
   builtin: Founder
   created_at: string
 }

@@ -62,8 +62,8 @@ export function roleColumns(
       key: 'operations',
       render: (_, record) => (
         <Space size={16}>
-          <RoleEditOperation role={record} onUpdated={onUpdated} />
           <RoleMenusOperation role={record} onSaved={onUpdated} />
+          <RoleEditOperation role={record} onUpdated={onUpdated} />
           <RoleDeleteOperation role={record} onDeleted={onUpdated} />
         </Space>
       ),

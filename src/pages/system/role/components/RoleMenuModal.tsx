@@ -2,7 +2,6 @@ import { Button, Modal, Spin, Tree } from 'antd'
 import type { TreeDataNode, TreeProps } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { Permission } from '@/components/Permission'
-import { Founder } from '@/constants/enums'
 import { useMessage } from '@/hooks/useMessage'
 import { getMenuTree } from '@/services/menu'
 import type { Menu } from '@/types/menu'
@@ -130,7 +129,7 @@ export function RoleMenusOperation({ role, onSaved }: { role: Role; onSaved: () 
   return (
     <>
       <Permission code="role:update">
-        <Button type="link" className="p-0" disabled={role.builtin === Founder.Yes} onClick={() => setOpen(true)}>
+        <Button type="link" className="p-0" onClick={() => setOpen(true)}>
           {"菜单"}
         </Button>
       </Permission>
