@@ -510,17 +510,13 @@ export async function handle(req: Request) {
       roles.unshift(role);
       return reply(roleDto(role));
     }
-    case "PUT /role/menu": {
-      const role = roles.find((r) => r.id === body.id);
-      if (!role) return fail("角色不存在");
-      role.menus = selectedMenus(body.menu_ids);
-      return reply();
-    }
     case "PUT /role":
+    case "PUT /role/menu":
     case "POST /role/switch": {
       const role = roles.find((r) => r.id === body.id);
       if (!role || role.builtin === Founder.Yes) return fail("不能修改此角色");
-      if (route === "POST /role/switch") role.status = body.status;
+      if (route === "PUT /role/menu") role.menus = selectedMenus(body.menu_ids);
+      else if (route === "POST /role/switch") role.status = body.status;
       else
         Object.assign(role, {
           name: body.name,
