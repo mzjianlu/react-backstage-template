@@ -15,7 +15,7 @@ export interface ChunkUploadProps {
   /** 分片大小（字节），默认 2MB。 */
   chunkSize?: number
   disabled?: boolean
-  /** 是否允许一次选择多个文件。开启后展示上传列表。 */
+  /** 是否允许一次选择多个文件。 */
   multiple?: boolean
   /** 额外校验；返回错误文案则取消上传。 */
   validateFile?: (file: File) => string | void
@@ -141,14 +141,15 @@ export function ChunkUpload({
       <Upload
         accept={accept}
         multiple={multiple}
-        showUploadList={multiple}
+        maxCount={multiple ? undefined : 1}
+        showUploadList
         disabled={disabled || (!multiple && uploading)}
         beforeUpload={beforeUpload}
         customRequest={customRequest}
       >
         {typeof children === 'function' ? children({ uploading, percent }) : children}
       </Upload>
-      {uploading && !multiple ? <Progress className="mt-2" percent={percent} size="small" status="active" /> : null}
+      {uploading ? <Progress className="mt-2" percent={percent} size="small" status="active" /> : null}
     </div>
   )
 }
