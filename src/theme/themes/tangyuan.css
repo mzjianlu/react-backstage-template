@@ -33,8 +33,10 @@
   color: var(--ty-muted);
 }
 .app-fold .ant-btn-block { justify-content: flex-start; }
-.app-sidebar .ant-menu-inline .ant-menu-item,
-.app-sidebar .ant-menu-inline .ant-menu-submenu-title { padding-inline-start: 12px !important; }
+.app-sidebar .ant-menu-inline > .ant-menu-item,
+.app-sidebar .ant-menu-inline > .ant-menu-submenu > .ant-menu-submenu-title { padding-inline-start: 12px !important; }
+.app-sidebar .ant-menu-inline .ant-menu-sub .ant-menu-item,
+.app-sidebar .ant-menu-inline .ant-menu-sub .ant-menu-submenu-title { padding-inline-start: 36px !important; }
 .app-sidebar .ant-menu-inline .ant-menu-submenu-title {
   font-size: 13px;
   color: var(--ty-muted);

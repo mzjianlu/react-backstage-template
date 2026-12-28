@@ -26,6 +26,7 @@ const mockApi: Plugin = {
           headers: {
             'content-type': req.headers['content-type'] ?? '',
             authorization: req.headers.authorization ?? '',
+            'user-agent': req.headers['user-agent'] ?? '',
           },
           body: body.byteLength ? body : undefined,
         }))

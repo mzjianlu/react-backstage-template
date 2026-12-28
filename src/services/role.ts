@@ -4,7 +4,8 @@ import type { Option } from '@/types/base'
 import type {
   Role,
   RolePageQuery,
-  RoleSwitchRequest,
+  RoleDisableRequest,
+  RoleEnableRequest,
   RoleCreateRequest,
   RoleDeleteRequest,
   RoleBulkDeleteRequest,
@@ -22,9 +23,14 @@ export function getRoleSelector() {
   return get<Option[]>('/role/selector')
 }
 
-/** 切换角色启用状态。 */
-export function switchRoleStatus(data: RoleSwitchRequest) {
-  return post<null>('/role/switch', data)
+/** 禁用角色。 */
+export function disableRole(data: RoleDisableRequest) {
+  return post<null>('/role/disable', data)
+}
+
+/** 启用角色。 */
+export function enableRole(data: RoleEnableRequest) {
+  return post<null>('/role/enable', data)
 }
 
 /** 创建角色。 */

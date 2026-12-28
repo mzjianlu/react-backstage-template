@@ -7,9 +7,12 @@ export interface RolePageQuery {
   status?: Status
 }
 
-export interface RoleSwitchRequest {
+export interface RoleDisableRequest {
   id: string
-  status: Status
+}
+
+export interface RoleEnableRequest {
+  id: string
 }
 
 export interface RoleCreateRequest {
@@ -44,7 +47,7 @@ export interface Role {
   description: string
   menus: Menu[]
   status: Status
-  /** 系统默认。1 为内置角色，不能编辑、改菜单、切换状态或删除。 */
+  /** 系统默认。1 为内置角色，不能编辑、改菜单、禁用或删除。 */
   builtin: Founder
   created_at: string
 }

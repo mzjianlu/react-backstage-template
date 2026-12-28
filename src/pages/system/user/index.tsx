@@ -2,9 +2,9 @@ import { Input, Select } from 'antd'
 import { useMemo, useState } from 'react'
 import { PageTable } from '@/components/PageTable'
 import { SearchField, SearchForm } from '@/components/SearchForm'
-import { Founder, statusOptions } from '@/constants/enums'
+import { Founder, Status, statusOptions } from '@/constants/enums'
 import { useMessage } from '@/hooks/useMessage'
-import { getUserPage, switchUserStatus } from '@/services/user'
+import { disableUser, enableUser, getUserPage } from '@/services/user'
 import { readApiError } from '@/types/http'
 import type { UserPageQuery, User } from '@/types/user'
 import { UserCreateAction } from './components/CreateUserModal'
@@ -21,12 +21,13 @@ export default function UserPage() {
   const columns = useMemo(
     () =>
       userColumns(async (id, status) => {
+        const enabling = status === Status.Enabled
         try {
-          const payload = await switchUserStatus({ id, status })
+          const payload = enabling ? await enableUser({ id }) : await disableUser({ id })
           message(payload.type, payload.message)
           reload()
         } catch (err) {
-          const failed = readApiError(err, "切换状态失败")
+          const failed = readApiError(err, enabling ? "启用失败" : "禁用失败")
           message(failed.type, failed.message)
           throw err
         }

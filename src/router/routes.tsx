@@ -5,6 +5,8 @@ import { MenuType, type Menu } from '@/types/menu'
 import { useUserStore } from '@/stores'
 import UserPage from '@/pages/system/user'
 import RolePage from '@/pages/system/role'
+import LoginLogPage from '@/pages/log/loginLogs'
+import OperationLogPage from '@/pages/log/operationLogs'
 import { accountRouteChildren } from '@/pages/system/settings/menu'
 import SettingsPage from '@/pages/system/settings'
 import { localMenuPaths } from './localMenus'
@@ -23,6 +25,8 @@ const pages: Record<string, ReactNode> = {
   '/system/users': <UserPage />,
   '/system/roles': <RolePage />,
   '/system/settings': <SettingsPage />,
+  '/log/loginLogs': <LoginLogPage />,
+  '/log/operationLogs': <OperationLogPage />,
 }
 
 function MenuPage({

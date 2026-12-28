@@ -1,3 +1,5 @@
 export { Founder } from './founder'
+export { LoginStatus, loginStatusText } from './loginStatus'
+export { OperationStatus, operationStatusText } from './operationStatus'
 export { Status, statusOptions, statusText } from './status'
 export { UploadType } from './upload'

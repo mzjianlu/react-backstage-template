@@ -8,7 +8,8 @@ import type {
   UserPasswordRequest,
   UserProfileRequest,
   UserUpdateRequest,
-  UserSwitchRequest,
+  UserDisableRequest,
+  UserEnableRequest,
   User,
 } from '@/types/user'
 
@@ -37,9 +38,14 @@ export function updateUser(data: UserUpdateRequest) {
   return put<null>('/user', data)
 }
 
-/** 切换用户启用状态。 */
-export function switchUserStatus(data: UserSwitchRequest) {
-  return post<null>('/user/switch', data)
+/** 禁用用户。 */
+export function disableUser(data: UserDisableRequest) {
+  return post<null>('/user/disable', data)
+}
+
+/** 启用用户。 */
+export function enableUser(data: UserEnableRequest) {
+  return post<null>('/user/enable', data)
 }
 
 /** 获取当前登录用户。 */

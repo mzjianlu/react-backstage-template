@@ -5,7 +5,11 @@ import { UploadType } from "@/constants/enums/upload";
 import { MenuType, type Menu } from "@/types/menu";
 import type { Role, RolePageQuery } from "@/types/role";
 import type { User, UserPageQuery } from "@/types/user";
+import type { LoginLog, LoginLogPageQuery } from "@/types/loginLog";
+import type { OperationLog, OperationLogPageQuery } from "@/types/operationLog";
 import type { PageRequest } from "@/types/http";
+import { LoginStatus } from "@/constants/enums/loginStatus";
+import { OperationStatus } from "@/constants/enums/operationStatus";
 
 // 只在 Vite 的 mock 模式加载。数据在当前开发进程内共享，重启即重置。
 let sequence = 1000000000000000000n;
@@ -40,12 +44,30 @@ function flatten(tree: Menu[]): Menu[] {
 const permissions: Record<string, string[]> = {
   "user:get": ["POST /user/page"],
   "user:create": ["POST /user"],
-  "user:update": ["PUT /user", "POST /user/switch", "PUT /user/profile"],
+  "user:update": ["PUT /user", "POST /user/disable", "POST /user/enable", "PUT /user/profile"],
   "user:delete": ["DELETE /user", "DELETE /user/bulk"],
   "role:get": ["POST /role/page", "GET /role/selector"],
   "role:create": ["POST /role"],
-  "role:update": ["PUT /role", "POST /role/switch", "PUT /role/menu"],
+  "role:update": ["PUT /role", "POST /role/disable", "POST /role/enable", "PUT /role/menu"],
   "role:delete": ["DELETE /role", "DELETE /role/bulk"],
+  "loginLog:get": ["POST /loginLog/page"],
+  "operationLog:get": ["POST /operationLog/page"],
+};
+
+const operationModules: Record<string, string> = {
+  "POST /user": "创建用户",
+  "PUT /user": "更新用户",
+  "POST /user/disable": "禁用用户",
+  "POST /user/enable": "启用用户",
+  "DELETE /user": "删除用户",
+  "DELETE /user/bulk": "删除用户",
+  "POST /role": "创建角色",
+  "PUT /role": "更新角色",
+  "PUT /role/menu": "更新角色",
+  "POST /role/disable": "禁用角色",
+  "POST /role/enable": "启用角色",
+  "DELETE /role": "删除角色",
+  "DELETE /role/bulk": "删除角色",
 };
 
 function selectedMenus(ids: string[], tree: Menu[] = menus): Menu[] {
@@ -253,7 +275,13 @@ function userDto(user: Account): User {
     })),
     permission_codes: visible
       .filter((m) => m.type === MenuType.Button)
-      .map((m) => m.path.replace(/^\/system\/(user|role)s\//, "$1:")),
+      .map((m) =>
+        m.path === "/log/loginLogs/get"
+          ? "loginLog:get"
+          : m.path === "/log/operationLogs/get"
+            ? "operationLog:get"
+            : m.path.replace(/^\/system\/(user|role)s\//, "$1:"),
+      ),
   };
 }
 
@@ -281,6 +309,54 @@ const uploads = new Map<
   { total: number; chunks: Map<number, Uint8Array> }
 >();
 const sessions = new Map<string, { id: string; refresh: string }>();
+const loginLogs: LoginLog[] = [];
+const operationLogs: OperationLog[] = [];
+
+function loginOS(ua: string) {
+  if (ua.includes("Android")) return "Android";
+  if (ua.includes("iPhone") || ua.includes("iPad")) return "iOS";
+  if (ua.includes("Windows")) return "Windows";
+  if (ua.includes("Mac OS") || ua.includes("Macintosh")) return "macOS";
+  if (ua.includes("Linux")) return "Linux";
+  return "";
+}
+
+function writeLoginLog(
+  req: Request,
+  account: string,
+  status: LoginStatus,
+  message: string,
+) {
+  if (!account) return;
+  loginLogs.unshift({
+    id: nextId(),
+    account,
+    ip: "127.0.0.1",
+    location: "",
+    os: loginOS(req.headers.get("user-agent") ?? ""),
+    status,
+    message,
+    created_at: formatDateTime(new Date()),
+  });
+}
+
+function writeOperationLog(
+  operator: Account,
+  module: string,
+  status: OperationStatus,
+) {
+  operationLogs.unshift({
+    id: nextId(),
+    operator_id: operator.id,
+    nickname: operator.nickname,
+    module,
+    ip: "127.0.0.1",
+    location: "",
+    status,
+    created_at: formatDateTime(new Date()),
+  });
+}
+
 function login(id: string) {
   const token = crypto.randomUUID();
   const refresh = crypto.randomUUID();
@@ -291,8 +367,17 @@ function login(id: string) {
 export async function handle(req: Request) {
   const url = new URL(req.url);
   const route = req.method + " " + url.pathname;
+  let operator: Account | undefined;
   function reply(data: unknown = null, message = "", status = 200) {
     const failed = Boolean(message) || status !== 200;
+    const module = operationModules[route];
+    if (operator && module) {
+      writeOperationLog(
+        operator,
+        module,
+        failed ? OperationStatus.Failed : OperationStatus.Success,
+      );
+    }
     return Response.json(
       {
         code: failed ? -1 : 0,
@@ -313,7 +398,11 @@ export async function handle(req: Request) {
   }
   if (route === "POST /login") {
     const user = users.find((u) => u.phone === body.phone);
-    if (!user?.status || !body.password) return fail("账号不存在或已禁用");
+    if (!user?.status || !body.password) {
+      writeLoginLog(req, body.phone ?? "", LoginStatus.Failed, "账号不存在或已禁用");
+      return fail("账号不存在或已禁用");
+    }
+    writeLoginLog(req, body.phone, LoginStatus.Success, "success");
     return reply({ ...login(user.id), user: userDto(user) });
   }
 
@@ -324,6 +413,7 @@ export async function handle(req: Request) {
   const session = sessions.get(token);
   const current = users.find((u) => u.id === session?.id);
   if (!current?.status || !session) return fail("请重新登录", 401);
+  operator = current;
   if (refresh) {
     if (session.refresh !== body.refresh_token) return fail("刷新失败", 401);
     sessions.delete(token);
@@ -442,6 +532,39 @@ export async function handle(req: Request) {
         ),
       );
     }
+    case "POST /operationLog/page": {
+      const q: OperationLogPageQuery = body.input ?? {};
+      const scoped =
+        current.founder === Founder.Yes
+          ? operationLogs
+          : operationLogs.filter((item) => item.operator_id === current.id);
+      return reply(
+        page(
+          scoped.filter(
+            (item) =>
+              item.nickname.includes(q.nickname ?? "") &&
+              item.module.includes(q.module ?? "") &&
+              item.ip.includes(q.ip ?? "") &&
+              (q.status == null || q.status === item.status),
+          ),
+          body,
+        ),
+      );
+    }
+    case "POST /loginLog/page": {
+      const q: LoginLogPageQuery = body.input ?? {};
+      return reply(
+        page(
+          loginLogs.filter(
+            (item) =>
+              item.account.includes(q.account ?? "") &&
+              item.ip.includes(q.ip ?? "") &&
+              (q.status == null || q.status === item.status),
+          ),
+          body,
+        ),
+      );
+    }
     case "POST /role/page": {
       const q: RolePageQuery = body.input ?? {};
       return reply(
@@ -479,17 +602,23 @@ export async function handle(req: Request) {
       users.unshift(user);
       return reply(userDto(user));
     }
-    case "PUT /user":
-    case "POST /user/switch": {
+    case "PUT /user": {
       const user = users.find((u) => u.id === body.id);
       if (!user || user === current || user.founder === Founder.Yes) return fail("不能修改此用户");
-      if (route === "PUT /user") {
-        if (users.some((u) => u.phone === body.phone && u.id !== user.id))
-          return fail("手机号已存在");
-        user.nickname = body.nickname;
-        user.phone = body.phone;
-        user.role_ids = body.roles ?? [];
-      } else user.status = body.status;
+      if (users.some((u) => u.phone === body.phone && u.id !== user.id))
+        return fail("手机号已存在");
+      user.nickname = body.nickname;
+      user.phone = body.phone;
+      user.role_ids = body.roles ?? [];
+      return reply();
+    }
+    case "POST /user/disable":
+    case "POST /user/enable": {
+      const user = users.find((u) => u.id === body.id);
+      if (!user) return fail("用户不存在");
+      if (route === "POST /user/disable" && user.founder === Founder.Yes)
+        return fail("不能禁用创始人");
+      user.status = route === "POST /user/enable" ? 1 : 0;
       return reply();
     }
     case "POST /role": {
@@ -511,17 +640,24 @@ export async function handle(req: Request) {
       return reply(roleDto(role));
     }
     case "PUT /role":
-    case "PUT /role/menu":
-    case "POST /role/switch": {
+    case "PUT /role/menu": {
       const role = roles.find((r) => r.id === body.id);
       if (!role || role.builtin === Founder.Yes) return fail("不能修改此角色");
       if (route === "PUT /role/menu") role.menus = selectedMenus(body.menu_ids);
-      else if (route === "POST /role/switch") role.status = body.status;
       else
         Object.assign(role, {
           name: body.name,
           description: body.description ?? "",
         });
+      return reply();
+    }
+    case "POST /role/disable":
+    case "POST /role/enable": {
+      const role = roles.find((r) => r.id === body.id);
+      if (!role) return fail("角色不存在");
+      if (route === "POST /role/disable" && role.builtin === Founder.Yes)
+        return fail("不能禁用系统默认角色");
+      role.status = route === "POST /role/enable" ? 1 : 0;
       return reply();
     }
     case "DELETE /user":

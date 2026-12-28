@@ -1,6 +1,9 @@
 import {
   ControlOutlined,
   DashboardOutlined,
+  FileTextOutlined,
+  FormOutlined,
+  LoginOutlined,
   SettingOutlined,
   TeamOutlined,
   UserOutlined,
@@ -20,6 +23,9 @@ const icons: Record<string, ReactNode> = {
   '/system/users': <UserOutlined />,
   '/system/roles': <TeamOutlined />,
   '/system/settings': <ControlOutlined />,
+  '/log': <FileTextOutlined />,
+  '/log/loginLogs': <LoginOutlined />,
+  '/log/operationLogs': <FormOutlined />,
 }
 
 function toItems(nodes: MenuNode[]): MenuProps['items'] {

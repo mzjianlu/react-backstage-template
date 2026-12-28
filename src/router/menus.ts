@@ -104,4 +104,50 @@ export const menus: Menu[] = [
       },
     ],
   },
+  {
+    id: 'log',
+    parent_id: '0',
+    name: '日志管理',
+    type: MenuType.Directory,
+    path: '/log',
+    sort: 2,
+    children: [
+      {
+        id: 'log-login',
+        parent_id: 'log',
+        name: '登录日志',
+        type: MenuType.Menu,
+        path: '/log/loginLogs',
+        sort: 1,
+        children: [
+          {
+            id: 'log-login-get',
+            parent_id: 'log-login',
+            name: '查询登录日志',
+            type: MenuType.Button,
+            path: '/log/loginLogs/get',
+            sort: 1,
+          },
+        ],
+      },
+      {
+        id: 'log-operation',
+        parent_id: 'log',
+        name: '操作日志',
+        type: MenuType.Menu,
+        path: '/log/operationLogs',
+        sort: 2,
+        children: [
+          {
+            id: 'log-operation-get',
+            parent_id: 'log-operation',
+            name: '查询操作日志',
+            type: MenuType.Button,
+            path: '/log/operationLogs/get',
+            sort: 1,
+          },
+        ],
+      },
+    ],
+  },
 ]

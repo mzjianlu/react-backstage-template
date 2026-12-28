@@ -40,9 +40,12 @@ export interface UserPasswordRequest {
   confirm_password: string
 }
 
-export interface UserSwitchRequest {
+export interface UserDisableRequest {
   id: string
-  status: Status
+}
+
+export interface UserEnableRequest {
+  id: string
 }
 
 export interface UserMenu {
