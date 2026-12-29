@@ -29,9 +29,14 @@ export interface UserUpdateRequest {
   roles?: string[]
 }
 
+export interface UserExtra {
+  avatar?: string
+}
+
 export interface UserProfileRequest {
   nickname: string
   phone: string
+  extra?: UserExtra
 }
 
 export interface UserPasswordRequest {
@@ -60,7 +65,7 @@ export interface User {
   id: string
   nickname: string
   phone: string
-  avatar: string
+  extra: UserExtra
   roles: string[]
   role_ids: string[]
   menus: UserMenu[]

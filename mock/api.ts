@@ -182,7 +182,9 @@ const sampleNames = [
   "知行",
 ];
 
-type Account = Omit<User, "roles" | "menus" | "permission_codes">;
+type Account = Omit<User, "roles" | "menus" | "permission_codes" | "extra"> & {
+  avatar: string;
+};
 function account(
   phone: string,
   nickname: string,
@@ -264,8 +266,10 @@ function userDto(user: Account): User {
       .flatMap((r) => flatten(r.menus).map((m) => m.id)),
   );
   const visible = flatten(menus).filter((m) => ids.has(m.id));
+  const { avatar, ...rest } = user;
   return {
-    ...user,
+    ...rest,
+    extra: avatar ? { avatar } : {},
     roles: assigned.map((r) => r.code),
     menus: visible.map(({ name, type, path, sort }) => ({
       name,
@@ -503,7 +507,6 @@ export async function handle(req: Request) {
       if (["jpg", "jpeg", "png", "webp", "gif"].includes(ext)) {
         const format = ["png", "webp", "gif"].includes(ext) ? ext : "jpeg";
         filePath = "data:image/" + format + ";base64," + bytesToBase64(merged);
-        current.avatar = filePath;
       }
       return reply({
         id: nextId(),
@@ -596,6 +599,9 @@ export async function handle(req: Request) {
         return fail("手机号已存在");
       if (profile) {
         Object.assign(current, { phone: body.phone, nickname: body.nickname });
+        if (typeof body.extra?.avatar === "string" && body.extra.avatar) {
+          current.avatar = body.extra.avatar;
+        }
         return reply(userDto(current));
       }
       const user = account(body.phone, body.nickname, body.roles ?? []);

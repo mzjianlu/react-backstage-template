@@ -1,4 +1,4 @@
-import { get, post } from '@/utils/request'
+import { get, getBlob, post } from '@/utils/request'
 import type { UploadType } from '@/constants/enums'
 import type { ChunkInitResult, ChunkStatus, UploadedFile } from '@/types/file'
 
@@ -38,4 +38,9 @@ export function mergeChunkUpload(data: {
 /** 查询切片上传进度。 */
 export function getChunkStatus(hash: string) {
   return get<ChunkStatus>(`/file/chunk/${encodeURIComponent(hash)}`)
+}
+
+/** 按文件名读取已上传文件。 */
+export function getFileBlob(name: string) {
+  return getBlob(`/file/${encodeURIComponent(name)}`)
 }

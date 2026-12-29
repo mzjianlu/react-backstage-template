@@ -39,9 +39,8 @@ export default function BasicPage() {
         phone: values.phone,
       })
       message(payload.type, payload.message)
-      const updated = payload.data
       const currentPayload = await getCurrentUser()
-      setUser({ ...updated, avatar: currentPayload.data.avatar })
+      setUser(currentPayload.data)
     } catch (err) {
       const failed = readApiError(err, "更新基本信息失败")
       message(failed.type, failed.message)
@@ -90,12 +89,13 @@ export default function BasicPage() {
       <div>
         <h2 className="app-block-title" style={{ borderBottom: 'none' }}>头像</h2>
         <div className="app-block-body inline-flex flex-col items-center" style={{ gap: 'var(--app-gap, 16px)' }}>
-          <UserAvatar round size={144} src={user?.avatar} name={user?.nickname} />
+          <UserAvatar round size={144} src={user?.extra?.avatar} name={user?.nickname} />
           <Permission code="user:update">
             <ChunkUpload
               className="items-center"
               type={UploadType.Local}
               accept={avatarAccept.join(',')}
+              showUploadList={false}
               validateFile={(file) => {
                 if (!avatarAccept.includes(file.type)) {
                   return "头像仅支持 jpg、png、gif、webp"
@@ -104,11 +104,22 @@ export default function BasicPage() {
                   return "头像不能超过2MB"
                 }
               }}
-              onSuccess={async () => {
+              onSuccess={async (file) => {
                 try {
-                  const payload = await getCurrentUser()
-                  setUser(payload.data)
+                  if (!user) {
+                    return
+                  }
+                  const avatar = /^(https?:|data:|blob:)/i.test(file.path)
+                    ? file.path
+                    : `/file/${file.name}`
+                  const payload = await updateProfile({
+                    nickname: user.nickname,
+                    phone: user.phone,
+                    extra: { avatar },
+                  })
                   message(payload.type, payload.message)
+                  const currentPayload = await getCurrentUser()
+                  setUser(currentPayload.data)
                 } catch (err) {
                   const failed = readApiError(err, "上传头像失败")
                   message(failed.type, failed.message)

@@ -125,6 +125,13 @@ export function get<T>(url: string, config?: AxiosRequestConfig) {
   return request<T>({ ...config, method: 'GET', url })
 }
 
+/** 读取需登录的二进制资源，例如头像文件。 */
+export function getBlob(url: string, config?: AxiosRequestConfig) {
+  return http
+    .request<Blob>({ ...config, method: 'GET', url, responseType: 'blob' })
+    .then((response) => response.data)
+}
+
 export function post<T>(url: string, data?: unknown, config?: AxiosRequestConfig) {
   return request<T>({ ...config, method: 'POST', url, data })
 }

@@ -19,6 +19,8 @@ export interface ChunkUploadProps {
   dragger?: boolean
   /** 是否允许一次选择多个文件。 */
   multiple?: boolean
+  /** 是否展示已选文件列表。默认展示。 */
+  showUploadList?: boolean
   /** 额外校验；返回错误文案则取消上传。 */
   validateFile?: (file: File) => string | void
   children?: ReactNode | ((state: { uploading: boolean; percent: number }) => ReactNode)
@@ -41,6 +43,7 @@ export function ChunkUpload({
   disabled,
   dragger,
   multiple = false,
+  showUploadList = true,
   validateFile,
   children,
   onSuccess,
@@ -172,7 +175,7 @@ export function ChunkUpload({
     accept,
     multiple,
     maxCount: multiple ? undefined : 1,
-    showUploadList: true,
+    showUploadList,
     disabled: disabled || (!multiple && uploading),
     beforeUpload,
     customRequest,

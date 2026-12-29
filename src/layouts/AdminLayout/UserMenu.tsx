@@ -39,7 +39,7 @@ export default function UserMenu() {
             className: 'user-menu-account',
             label: (
               <div className="flex min-w-0 items-center gap-3 py-1">
-                <UserAvatar round size={36} src={user?.avatar} name={user?.nickname} />
+                <UserAvatar round size={36} src={user?.extra?.avatar} name={user?.nickname} />
                 <span className="min-w-0 flex-1 truncate">{user?.nickname}</span>
               </div>
             ),
@@ -63,7 +63,7 @@ export default function UserMenu() {
       <Button
         type="text"
         aria-label={"用户菜单"}
-        icon={<UserAvatar round size={28} src={user?.avatar} name={user?.nickname} />}
+        icon={<UserAvatar round size={28} src={user?.extra?.avatar} name={user?.nickname} />}
       >
         <span className="hidden max-w-28 truncate sm:inline">{user?.nickname}</span>
       </Button>
