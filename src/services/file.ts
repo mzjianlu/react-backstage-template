@@ -1,4 +1,5 @@
-import { get, getBlob, post } from '@/utils/request'
+import { getBlob } from '@/utils/blob'
+import { get, post } from '@/utils/request'
 import type { UploadType } from '@/constants/enums'
 import type { ChunkInitResult, ChunkStatus, UploadedFile } from '@/types/file'
 

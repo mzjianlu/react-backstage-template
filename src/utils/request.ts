@@ -105,13 +105,22 @@ http.interceptors.response.use(
     }
 
     const data = error.response?.data
+    let payload: unknown = data
+    if (data instanceof Blob) {
+      const text = await data.text()
+      try {
+        payload = JSON.parse(text) as unknown
+      } catch {
+        payload = text
+      }
+    }
     const message =
-      typeof data === 'string'
-        ? data
-        : (data as ApiBody<unknown> | undefined)?.message
+      typeof payload === 'string'
+        ? payload
+        : (payload as ApiBody<unknown> | undefined)?.message
     const type =
-      data && typeof data === 'object' && 'type' in data
-        ? Number((data as ApiBody<unknown>).type)
+      payload && typeof payload === 'object' && 'type' in payload
+        ? Number((payload as ApiBody<unknown>).type)
         : ApiType.Error
     return Promise.reject(new ApiError(Number.isFinite(type) ? type : ApiType.Error, message || '请求失败'))
   },
@@ -125,11 +134,9 @@ export function get<T>(url: string, config?: AxiosRequestConfig) {
   return request<T>({ ...config, method: 'GET', url })
 }
 
-/** 读取需登录的二进制资源，例如头像文件。 */
-export function getBlob(url: string, config?: AxiosRequestConfig) {
-  return http
-    .request<Blob>({ ...config, method: 'GET', url, responseType: 'blob' })
-    .then((response) => response.data)
+/** 走统一鉴权的原始请求，供 blob 等非 JSON 响应使用。 */
+export function requestRaw<T>(config: AxiosRequestConfig) {
+  return http.request<T>(config)
 }
 
 export function post<T>(url: string, data?: unknown, config?: AxiosRequestConfig) {
