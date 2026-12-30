@@ -6,7 +6,7 @@ export default function ConsolePage() {
   return (
     <div
       className="app-surface flex h-full min-h-80 items-center justify-center"
-      style={{ background: token.colorBgContainer, borderRadius: 'var(--app-radius, 2px)' }}
+      style={{ background: token.colorBgContainer }}
     >
       <Empty description="工作台还没有内容" />
     </div>

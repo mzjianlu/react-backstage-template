@@ -43,19 +43,27 @@
   background: transparent;
 }
 .app-sidebar .ant-menu-inline .ant-menu-submenu-title:hover { color: var(--app-accent); }
-.app-sidebar .ant-menu-item-selected {
+.app-sidebar .ant-menu-item-selected,
+.app-settings-nav .ant-menu-item-selected {
   box-shadow: var(--ty-nav-shadow);
   font-weight: 500;
+}
+.app-settings-nav .ant-menu {
+  background: transparent;
 }
 .app-sidebar .ant-menu-inline-collapsed .ant-menu-item,
 .app-sidebar .ant-menu-inline-collapsed .ant-menu-submenu-title { padding-inline: 13px; }
 .app-workspace { --rail-width: 192px; padding: 16px 16px 16px 8px; }
 .ant-layout-sider-collapsed + .app-workspace { --rail-width: 64px; }
 .app-workspace .ant-layout-header,
-.app-workspace .ant-card {
+.app-workspace .ant-card,
+.app-workspace .app-surface {
   border: 0;
   border-radius: 12px;
   box-shadow: var(--ty-shadow);
+}
+.app-workspace .app-surface {
+  background: var(--ty-paper);
 }
 .app-workspace .ant-layout-header { padding-inline: 20px; }
 .app-page-title {
@@ -153,6 +161,17 @@
   letter-spacing: -.015em;
 }
 .app-table-wrap { padding: 0 !important; }
+.app-list .ant-table,
+.app-list .ant-table-body,
+.app-list .ant-table-content {
+  scrollbar-color: var(--ty-muted) var(--ant-color-bg-container);
+}
+.app-list .ant-table-body::-webkit-scrollbar-track,
+.app-list .ant-table-content::-webkit-scrollbar-track,
+.app-list .ant-table-body::-webkit-scrollbar-corner,
+.app-list .ant-table-content::-webkit-scrollbar-corner {
+  background: var(--ant-color-bg-container);
+}
 .app-list .ant-table-thead > tr > th {
   height: 36px;
   font-weight: 400;
