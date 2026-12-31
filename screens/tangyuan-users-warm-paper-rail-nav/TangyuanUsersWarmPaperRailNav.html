@@ -23,9 +23,26 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
-  <style>
+  <style type="text/tailwindcss">
     [hidden] { display: none !important; }
     * { box-sizing: border-box; }
+    @layer components {
+      .action-btn {
+        @apply inline-flex items-center justify-center gap-1.5 h-8 rounded-control font-body text-meta-sm transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon;
+      }
+      .action-btn-primary {
+        @apply action-btn px-3.5 bg-celadon hover:bg-celadon-hover text-paper font-medium shadow-nav;
+      }
+      .action-btn-secondary {
+        @apply action-btn px-2.5 bg-paper border border-hairline text-ink hover:bg-desk/65 hover:border-ink-muted/40;
+      }
+      .action-btn-danger {
+        @apply action-btn px-2.5 bg-paper border border-danger/30 text-danger hover:bg-danger/10;
+      }
+      .action-btn-ghost {
+        @apply action-btn px-2 text-ink-muted hover:text-ink hover:bg-desk/60;
+      }
+    }
   </style>
 </head>
 <body class="bg-desk text-ink font-body text-body-md antialiased selection:bg-celadon-soft selection:text-celadon">
@@ -41,8 +58,22 @@
           <span data-design-text-token="body-medium" class="sidebar-label font-body text-body-medium font-medium text-ink tracking-tight whitespace-nowrap">汤圆</span>
         </div>
 
-        <!-- 菜单分组：系统 -->
+        <!-- 固定工作台入口 + 菜单分组：系统 -->
         <nav aria-label="系统导航" class="flex flex-col w-full">
+          <a
+            href="#workbench"
+            data-nav-key="workbench"
+            title="工作台"
+            class="nav-rail-link flex items-center gap-2.5 h-9 px-3 mb-3 rounded-control text-ink-muted hover:text-ink hover:bg-paper/60 font-body text-body-md transition-colors"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="7" height="7" x="3" y="3" rx="1"/>
+              <rect width="7" height="7" x="14" y="3" rx="1"/>
+              <rect width="7" height="7" x="14" y="14" rx="1"/>
+              <rect width="7" height="7" x="3" y="14" rx="1"/>
+            </svg>
+            <span data-design-text-token="body-md" class="sidebar-label whitespace-nowrap">工作台</span>
+          </a>
           <div data-design-text-token="meta-sm" class="sidebar-label px-2.5 mb-2 font-body text-meta-sm text-ink-muted whitespace-nowrap">系统</div>
           <ul class="flex flex-col gap-1 w-full">
             <li>
@@ -112,11 +143,121 @@
       </button>
     </aside>
 
-    <!-- 右侧主区：顶部 Header + 标签栏 + 控制卡 + 表格卡 -->
+    <!-- 右侧主区：顶部集成标签栏的 Header + 主内容卡 -->
     <main class="flex-1 p-4 pl-2 flex flex-col gap-2.5 min-w-0">
-      <!-- 顶部 Header -->
-      <header class="bg-paper rounded-paper shadow-paper px-5 h-12 flex items-center justify-between gap-4 shrink-0">
-        <span id="header-title" data-design-text-token="body-medium" class="font-body text-body-medium text-ink">用户</span>
+      <!-- 顶部 Header（集成紧凑多标签页，减少换行占高与视觉分散） -->
+      <header class="bg-paper rounded-paper shadow-paper px-4 h-11 flex items-center justify-between gap-4 shrink-0">
+        <div id="workspace-tablist" role="tablist" aria-label="已打开页面" class="flex items-center gap-5 h-full overflow-x-auto min-w-0">
+          <!-- 固定第一个：工作台（不可关闭） -->
+          <div
+            role="presentation"
+            data-tab-wrap="workbench"
+            data-tab-pinned="true"
+            class="group inline-flex items-center h-full border-b-2 border-transparent transition-colors shrink-0"
+          >
+            <button
+              id="tab-workbench"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-workbench"
+              data-tab-key="workbench"
+              class="inline-flex items-center gap-1.5 h-full px-1 text-ink-muted hover:text-ink font-body text-meta-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon"
+            >
+              <svg class="w-3.5 h-3.5 text-ink-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="7" height="7" x="3" y="3" rx="1"/>
+                <rect width="7" height="7" x="14" y="3" rx="1"/>
+                <rect width="7" height="7" x="14" y="14" rx="1"/>
+                <rect width="7" height="7" x="3" y="14" rx="1"/>
+              </svg>
+              <span data-design-text-token="meta-sm">工作台</span>
+            </button>
+          </div>
+
+          <div
+            role="presentation"
+            data-tab-wrap="users"
+            class="group inline-flex items-center gap-1 h-full border-b-2 border-celadon transition-colors shrink-0"
+          >
+            <button
+              id="tab-users"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-users"
+              data-tab-key="users"
+              class="inline-flex items-center h-full pl-1 pr-0.5 text-celadon font-body text-meta-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon"
+            >
+              <span data-design-text-token="meta-sm">用户</span>
+            </button>
+            <button
+              type="button"
+              data-tab-close="users"
+              aria-label="关闭 用户 标签"
+              class="inline-flex items-center justify-center w-4 h-4 rounded-sm text-ink-muted hover:text-ink hover:bg-desk/80 opacity-100 transition-opacity focus:outline-none"
+            >
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <div
+            role="presentation"
+            data-tab-wrap="roles"
+            class="group inline-flex items-center gap-1 h-full border-b-2 border-transparent transition-colors shrink-0"
+          >
+            <button
+              id="tab-roles"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-roles"
+              data-tab-key="roles"
+              class="inline-flex items-center h-full pl-1 pr-0.5 text-ink-muted hover:text-ink font-body text-meta-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon"
+            >
+              <span data-design-text-token="meta-sm">角色</span>
+            </button>
+            <button
+              type="button"
+              data-tab-close="roles"
+              aria-label="关闭 角色 标签"
+              class="inline-flex items-center justify-center w-4 h-4 rounded-sm text-ink-muted hover:text-ink hover:bg-desk/80 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity focus:outline-none"
+            >
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <div
+            role="presentation"
+            data-tab-wrap="settings"
+            class="group inline-flex items-center gap-1 h-full border-b-2 border-transparent transition-colors shrink-0"
+          >
+            <button
+              id="tab-settings"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-settings"
+              data-tab-key="settings"
+              class="inline-flex items-center h-full pl-1 pr-0.5 text-ink-muted hover:text-ink font-body text-meta-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon"
+            >
+              <span data-design-text-token="meta-sm">设置</span>
+            </button>
+            <button
+              type="button"
+              data-tab-close="settings"
+              aria-label="关闭 设置 标签"
+              class="inline-flex items-center justify-center w-4 h-4 rounded-sm text-ink-muted hover:text-ink hover:bg-desk/80 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity focus:outline-none"
+            >
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
 
         <div class="flex items-center gap-1 shrink-0">
           <button
@@ -151,210 +292,389 @@
         </div>
       </header>
 
-      <!-- Header 下方的多标签页栏 -->
-      <div id="workspace-tablist" role="tablist" aria-label="已打开页面" class="flex items-center gap-1.5 overflow-x-auto min-w-0">
-        <div
-          role="presentation"
-          data-tab-wrap="users"
-          class="group inline-flex items-center rounded-control bg-paper shadow-nav border border-hairline/70 transition-colors shrink-0"
-        >
-          <button
-            id="tab-users"
-            type="button"
-            role="tab"
-            aria-selected="true"
-            aria-controls="panel-users"
-            data-tab-key="users"
-            class="inline-flex items-center gap-2 h-8 pl-3 pr-1.5 text-celadon font-body text-meta-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon rounded-l-control"
-          >
-            <span class="w-1.5 h-1.5 rounded-full bg-celadon shrink-0" aria-hidden="true"></span>
-            <span data-design-text-token="meta-sm">用户</span>
-          </button>
-          <button
-            type="button"
-            data-tab-close="users"
-            aria-label="关闭 用户 标签"
-            class="inline-flex items-center justify-center w-6 h-8 pr-1 text-ink-muted hover:text-ink transition-colors rounded-r-control focus:outline-none"
-          >
-            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
-            </svg>
-          </button>
-        </div>
-
-        <div
-          role="presentation"
-          data-tab-wrap="roles"
-          class="group inline-flex items-center rounded-control bg-transparent hover:bg-paper/70 border border-transparent hover:border-hairline/70 transition-colors shrink-0"
-        >
-          <button
-            id="tab-roles"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            aria-controls="panel-roles"
-            data-tab-key="roles"
-            class="inline-flex items-center gap-2 h-8 pl-3 pr-1.5 text-ink-muted hover:text-ink font-body text-meta-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon rounded-l-control"
-          >
-            <span class="w-1.5 h-1.5 rounded-full bg-ink-muted/40 shrink-0" aria-hidden="true"></span>
-            <span data-design-text-token="meta-sm">角色</span>
-          </button>
-          <button
-            type="button"
-            data-tab-close="roles"
-            aria-label="关闭 角色 标签"
-            class="inline-flex items-center justify-center w-6 h-8 pr-1 text-ink-muted/70 hover:text-ink transition-colors rounded-r-control focus:outline-none"
-          >
-            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
-            </svg>
-          </button>
-        </div>
-
-        <div
-          role="presentation"
-          data-tab-wrap="settings"
-          class="group inline-flex items-center rounded-control bg-transparent hover:bg-paper/70 border border-transparent hover:border-hairline/70 transition-colors shrink-0"
-        >
-          <button
-            id="tab-settings"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            aria-controls="panel-settings"
-            data-tab-key="settings"
-            class="inline-flex items-center gap-2 h-8 pl-3 pr-1.5 text-ink-muted hover:text-ink font-body text-meta-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon rounded-l-control"
-          >
-            <span class="w-1.5 h-1.5 rounded-full bg-ink-muted/40 shrink-0" aria-hidden="true"></span>
-            <span data-design-text-token="meta-sm">设置</span>
-          </button>
-          <button
-            type="button"
-            data-tab-close="settings"
-            aria-label="关闭 设置 标签"
-            class="inline-flex items-center justify-center w-6 h-8 pr-1 text-ink-muted/70 hover:text-ink transition-colors rounded-r-control focus:outline-none"
-          >
-            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div id="panel-users" role="tabpanel" aria-labelledby="tab-users" class="flex flex-col gap-3 min-w-0">
-      <!-- 顶部控制纸面卡 -->
-      <section aria-label="用户筛选与操作" class="bg-paper rounded-paper shadow-paper px-6 py-4 flex items-center justify-between gap-4">
-        <h1 data-design-text-token="title-lg" class="font-body text-title-lg text-ink shrink-0">用户</h1>
-
-        <div class="flex items-center gap-2.5 min-w-0">
-          <!-- 搜索框 -->
-          <div class="relative w-60 shrink-0">
-            <svg class="w-4 h-4 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <!-- 工作台面板（固定首页：搜索、最近使用、最近搜索） -->
+      <div id="panel-workbench" role="tabpanel" aria-labelledby="tab-workbench" hidden class="flex flex-col gap-3 min-w-0">
+        <section aria-label="全局搜索" class="bg-paper rounded-paper shadow-paper p-6">
+          <div class="relative max-w-2xl">
+            <svg class="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"/>
               <path d="m21 21-4.3-4.3"/>
             </svg>
             <input
-              id="search-input"
+              id="workbench-search-input"
               type="text"
-              aria-label="搜索昵称或手机号"
-              placeholder="搜索昵称或手机号"
-              class="w-full h-control pl-8 pr-3 rounded-control bg-paper border border-hairline text-ink placeholder:text-ink-muted font-body text-body-md focus:outline-none focus:border-celadon focus:ring-0 transition-colors"
+              aria-label="搜索功能、用户、角色或设置"
+              placeholder="搜索功能、用户、角色或设置…"
+              class="w-full h-10 pl-10 pr-4 rounded-control bg-desk/50 border border-hairline font-body text-body-md text-ink placeholder:text-ink-muted focus:bg-paper focus:outline-none focus:border-celadon transition-colors"
             >
           </div>
+        </section>
 
-          <!-- 多选：角色 -->
-          <div class="relative w-40 shrink-0">
-            <button
-              id="role-btn"
-              type="button"
-              role="combobox"
-              aria-haspopup="listbox"
-              aria-expanded="false"
-              aria-controls="role-listbox"
-              class="flex items-center justify-between w-full h-control px-3 rounded-control bg-paper border border-hairline hover:border-ink-muted/50 text-ink-muted font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon focus:border-celadon transition-colors"
-            >
-              <span id="role-btn-text" data-design-text-token="body-md" class="truncate">角色</span>
-              <svg class="w-3.5 h-3.5 text-ink-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m6 9 6 6 6-6"/>
-              </svg>
-            </button>
-            <ul id="role-listbox" role="listbox" hidden class="absolute left-0 top-10 z-20 w-48 bg-paper border border-hairline rounded-control shadow-paper py-1">
-              <li role="option" aria-selected="false" data-role="超级管理员" class="role-opt px-3 py-1.5 flex items-center gap-2 text-body-md text-ink hover:bg-desk cursor-pointer">
-                <input type="checkbox" tabindex="-1" class="w-3.5 h-3.5 rounded border-hairline text-celadon focus:ring-0 pointer-events-none">
-                <span>超级管理员</span>
-              </li>
-              <li role="option" aria-selected="false" data-role="系统运维" class="role-opt px-3 py-1.5 flex items-center gap-2 text-body-md text-ink hover:bg-desk cursor-pointer">
-                <input type="checkbox" tabindex="-1" class="w-3.5 h-3.5 rounded border-hairline text-celadon focus:ring-0 pointer-events-none">
-                <span>系统运维</span>
-              </li>
-              <li role="option" aria-selected="false" data-role="运营专员" class="role-opt px-3 py-1.5 flex items-center gap-2 text-body-md text-ink hover:bg-desk cursor-pointer">
-                <input type="checkbox" tabindex="-1" class="w-3.5 h-3.5 rounded border-hairline text-celadon focus:ring-0 pointer-events-none">
-                <span>运营专员</span>
-              </li>
-              <li role="option" aria-selected="false" data-role="数据分析师" class="role-opt px-3 py-1.5 flex items-center gap-2 text-body-md text-ink hover:bg-desk cursor-pointer">
-                <input type="checkbox" tabindex="-1" class="w-3.5 h-3.5 rounded border-hairline text-celadon focus:ring-0 pointer-events-none">
-                <span>数据分析师</span>
-              </li>
-              <li role="option" aria-selected="false" data-role="财务审批" class="role-opt px-3 py-1.5 flex items-center gap-2 text-body-md text-ink hover:bg-desk cursor-pointer">
-                <input type="checkbox" tabindex="-1" class="w-3.5 h-3.5 rounded border-hairline text-celadon focus:ring-0 pointer-events-none">
-                <span>财务审批</span>
-              </li>
-            </ul>
+        <div class="grid grid-cols-2 gap-3">
+          <section aria-label="最近使用" class="bg-paper rounded-paper shadow-paper p-6 flex flex-col gap-3">
+            <h2 class="font-body text-body-medium text-ink">最近使用</h2>
+            <div class="flex flex-col gap-1.5">
+              <button type="button" data-quick-tab="users" class="flex items-center justify-between px-3 py-2.5 rounded-control hover:bg-desk/60 transition-colors text-left">
+                <span class="font-body text-body-md text-ink">用户</span>
+                <span class="font-mono text-meta-sm text-ink-muted tabular-nums">刚刚</span>
+              </button>
+              <button type="button" data-quick-tab="roles" class="flex items-center justify-between px-3 py-2.5 rounded-control hover:bg-desk/60 transition-colors text-left">
+                <span class="font-body text-body-md text-ink">角色</span>
+                <span class="font-mono text-meta-sm text-ink-muted tabular-nums">12 分钟前</span>
+              </button>
+              <button type="button" data-quick-tab="settings" class="flex items-center justify-between px-3 py-2.5 rounded-control hover:bg-desk/60 transition-colors text-left">
+                <span class="font-body text-body-md text-ink">设置 · 基本信息</span>
+                <span class="font-mono text-meta-sm text-ink-muted tabular-nums">1 小时前</span>
+              </button>
+            </div>
+          </section>
+
+          <section aria-label="最近搜索" class="bg-paper rounded-paper shadow-paper p-6 flex flex-col gap-3">
+            <h2 class="font-body text-body-medium text-ink">最近搜索</h2>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="workbench-recent-query h-8 px-3 rounded-control bg-desk/60 hover:bg-celadon-soft hover:text-celadon border border-hairline font-body text-meta-sm text-ink transition-colors">陈清禾</button>
+              <button type="button" class="workbench-recent-query h-8 px-3 rounded-control bg-desk/60 hover:bg-celadon-soft hover:text-celadon border border-hairline font-body text-meta-sm text-ink transition-colors">系统运维</button>
+              <button type="button" class="workbench-recent-query h-8 px-3 rounded-control bg-desk/60 hover:bg-celadon-soft hover:text-celadon border border-hairline font-mono text-meta-sm text-ink tabular-nums transition-colors">13810429581</button>
+              <button type="button" class="workbench-recent-query h-8 px-3 rounded-control bg-desk/60 hover:bg-celadon-soft hover:text-celadon border border-hairline font-body text-meta-sm text-ink transition-colors">安全审计员</button>
+              <button type="button" class="workbench-recent-query h-8 px-3 rounded-control bg-desk/60 hover:bg-celadon-soft hover:text-celadon border border-hairline font-body text-meta-sm text-ink transition-colors">登录二次验证</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div id="panel-users" role="tabpanel" aria-labelledby="tab-users" class="flex-1 flex flex-col min-w-0">
+      <!-- 统一用户管理纸面卡：紧凑胶囊筛选栏 + 舒适阅读表格 -->
+      <section aria-label="用户管理" class="flex-1 bg-paper rounded-paper shadow-paper flex flex-col justify-between min-w-0">
+        <div>
+          <!-- 卡片顶栏：左侧标题，右侧统一操作区（批量操作 + 全局操作） -->
+          <div class="px-5 py-3 border-b border-hairline flex items-center justify-between gap-4">
+            <h1 data-design-text-token="body-medium" class="font-body text-body-medium text-ink shrink-0">用户列表</h1>
+
+            <div id="unified-actions-zone" class="flex items-center gap-2 shrink-0">
+              <button type="button" class="action-btn-secondary">
+                <svg class="w-3.5 h-3.5 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+                <span data-design-text-token="meta-sm">导出</span>
+              </button>
+              <button type="button" class="action-btn-primary">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"/><path d="M12 5v14"/>
+                </svg>
+                <span data-design-text-token="meta-sm">新建用户</span>
+              </button>
+            </div>
           </div>
 
-          <!-- 单选：状态 -->
-          <select
-            id="status-select"
-            aria-label="状态"
-            class="w-28 shrink-0 h-control py-0 pl-3 pr-7 rounded-control bg-paper border border-hairline hover:border-ink-muted/50 text-ink font-body text-body-md focus:outline-none focus:border-celadon focus:ring-0 transition-colors"
-          >
-            <option value="">状态</option>
-            <option value="1">启用</option>
-            <option value="0">停用</option>
-          </select>
+          <!-- 独立筛选区：浅底色胶囊筛选栏（与上方操作按钮明确区分） -->
+          <div aria-label="用户筛选" class="px-5 py-2.5 bg-desk/35 border-b border-hairline flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="inline-flex items-center justify-center w-6 h-7 text-ink-muted shrink-0" aria-hidden="true" title="筛选条件">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                </svg>
+              </span>
 
-          <div class="h-4 w-px bg-hairline mx-0.5 shrink-0" aria-hidden="true"></div>
+              <!-- 胶囊搜索：昵称 -->
+              <div class="relative w-32 shrink-0">
+                <input
+                  id="filter-nickname"
+                  type="text"
+                  aria-label="昵称"
+                  placeholder="昵称"
+                  class="w-full h-7 py-0 pl-3 pr-7 rounded-full bg-paper border border-hairline hover:border-ink-muted/50 text-ink placeholder:text-ink-muted font-body text-meta-sm focus:outline-none focus:border-celadon focus:ring-0 transition-colors"
+                >
+                <svg class="w-3 h-3 text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/>
+                  <path d="m21 21-4.3-4.3"/>
+                </svg>
+              </div>
 
-          <button
-            type="button"
-            class="inline-flex items-center justify-center h-control px-2.5 rounded-control text-ink-muted hover:text-ink font-body text-body-md transition-colors whitespace-nowrap"
-          >
-            <span data-design-text-token="body-md">导出</span>
-          </button>
-          <button
-            type="button"
-            class="inline-flex items-center justify-center h-control px-3.5 rounded-control bg-celadon hover:bg-celadon-hover text-paper font-body text-body-md transition-colors whitespace-nowrap"
-          >
-            <span data-design-text-token="body-md">新建用户</span>
-          </button>
+              <!-- 胶囊搜索：手机号 -->
+              <div class="relative w-32 shrink-0">
+                <input
+                  id="filter-phone"
+                  type="text"
+                  aria-label="手机号"
+                  placeholder="手机号"
+                  class="w-full h-7 py-0 pl-3 pr-7 rounded-full bg-paper border border-hairline hover:border-ink-muted/50 text-ink placeholder:text-ink-muted font-body text-meta-sm focus:outline-none focus:border-celadon focus:ring-0 transition-colors"
+                >
+                <svg class="w-3 h-3 text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/>
+                  <path d="m21 21-4.3-4.3"/>
+                </svg>
+              </div>
+
+              <!-- 胶囊多选：角色 -->
+              <div class="relative shrink-0">
+                <button
+                  id="role-btn"
+                  type="button"
+                  role="combobox"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-controls="role-listbox"
+                  class="inline-flex items-center justify-between gap-1.5 h-7 px-3 rounded-full bg-paper border border-hairline hover:border-ink-muted/50 text-ink-muted font-body text-meta-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon focus:border-celadon transition-colors whitespace-nowrap"
+                >
+                  <span id="role-btn-text" data-design-text-token="meta-sm">角色</span>
+                  <span id="role-count-badge" hidden class="inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-celadon text-paper font-mono text-[11px] font-medium tabular-nums">0</span>
+                  <svg class="w-3 h-3 text-ink-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </button>
+                <ul id="role-listbox" role="listbox" hidden class="absolute left-0 top-8 z-20 w-48 bg-paper border border-hairline rounded-paper shadow-paper p-1.5 space-y-0.5">
+                  <li role="option" aria-selected="false" data-role="超级管理员" class="role-opt px-2.5 py-1.5 rounded-control flex items-center gap-2.5 text-meta-sm text-ink hover:bg-desk/60 cursor-pointer transition-colors">
+                    <input type="checkbox" tabindex="-1" class="sr-only">
+                    <span class="role-checkbox w-4 h-4 rounded-[4px] border border-hairline bg-paper text-transparent flex items-center justify-center shrink-0 transition-colors" aria-hidden="true">
+                      <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                    <span>超级管理员</span>
+                  </li>
+                  <li role="option" aria-selected="false" data-role="系统运维" class="role-opt px-2.5 py-1.5 rounded-control flex items-center gap-2.5 text-meta-sm text-ink hover:bg-desk/60 cursor-pointer transition-colors">
+                    <input type="checkbox" tabindex="-1" class="sr-only">
+                    <span class="role-checkbox w-4 h-4 rounded-[4px] border border-hairline bg-paper text-transparent flex items-center justify-center shrink-0 transition-colors" aria-hidden="true">
+                      <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                    <span>系统运维</span>
+                  </li>
+                  <li role="option" aria-selected="false" data-role="运营专员" class="role-opt px-2.5 py-1.5 rounded-control flex items-center gap-2.5 text-meta-sm text-ink hover:bg-desk/60 cursor-pointer transition-colors">
+                    <input type="checkbox" tabindex="-1" class="sr-only">
+                    <span class="role-checkbox w-4 h-4 rounded-[4px] border border-hairline bg-paper text-transparent flex items-center justify-center shrink-0 transition-colors" aria-hidden="true">
+                      <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                    <span>运营专员</span>
+                  </li>
+                  <li role="option" aria-selected="false" data-role="数据分析师" class="role-opt px-2.5 py-1.5 rounded-control flex items-center gap-2.5 text-meta-sm text-ink hover:bg-desk/60 cursor-pointer transition-colors">
+                    <input type="checkbox" tabindex="-1" class="sr-only">
+                    <span class="role-checkbox w-4 h-4 rounded-[4px] border border-hairline bg-paper text-transparent flex items-center justify-center shrink-0 transition-colors" aria-hidden="true">
+                      <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                    <span>数据分析师</span>
+                  </li>
+                  <li role="option" aria-selected="false" data-role="财务审批" class="role-opt px-2.5 py-1.5 rounded-control flex items-center gap-2.5 text-meta-sm text-ink hover:bg-desk/60 cursor-pointer transition-colors">
+                    <input type="checkbox" tabindex="-1" class="sr-only">
+                    <span class="role-checkbox w-4 h-4 rounded-[4px] border border-hairline bg-paper text-transparent flex items-center justify-center shrink-0 transition-colors" aria-hidden="true">
+                      <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                    <span>财务审批</span>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- 胶囊单选：账号状态 -->
+              <div class="relative shrink-0">
+                <select
+                  id="status-select"
+                  aria-label="账号状态"
+                  class="appearance-none h-7 py-0 pl-3 pr-7 rounded-full bg-paper border border-hairline hover:border-ink-muted/50 text-ink-muted font-body text-meta-sm focus:outline-none focus:border-celadon focus:ring-0 transition-colors cursor-pointer"
+                >
+                  <option value="">账号状态</option>
+                  <option value="1">启用</option>
+                  <option value="0">停用</option>
+                </select>
+                <svg class="w-3 h-3 text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </div>
+
+              <!-- 可选胶囊筛选：所属部门（默认启用） -->
+              <div data-optional-filter="dept" class="relative shrink-0">
+                <select
+                  id="dept-select"
+                  aria-label="所属部门"
+                  class="appearance-none h-7 py-0 pl-3 pr-7 rounded-full bg-paper border border-hairline hover:border-ink-muted/50 text-ink-muted font-body text-meta-sm focus:outline-none focus:border-celadon focus:ring-0 transition-colors cursor-pointer"
+                >
+                  <option value="">所属部门</option>
+                  <option value="技术研发部">技术研发部</option>
+                  <option value="运营中心">运营中心</option>
+                  <option value="风控合规部">风控合规部</option>
+                  <option value="财务部">财务部</option>
+                  <option value="客服部">客服部</option>
+                </select>
+                <svg class="w-3 h-3 text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </div>
+
+              <!-- 可选胶囊筛选：创建时间（默认隐藏，通过 + 添加筛选 开启） -->
+              <div data-optional-filter="time" hidden class="relative shrink-0">
+                <select
+                  id="time-select"
+                  aria-label="创建时间"
+                  class="appearance-none h-7 py-0 pl-3 pr-7 rounded-full bg-paper border border-hairline hover:border-ink-muted/50 text-ink-muted font-body text-meta-sm focus:outline-none focus:border-celadon focus:ring-0 transition-colors cursor-pointer"
+                >
+                  <option value="">创建时间</option>
+                  <option value="2026">2026 年</option>
+                  <option value="2025">2025 年</option>
+                </select>
+                <svg class="w-3 h-3 text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </div>
+
+              <!-- 可选胶囊筛选：登录方式（默认隐藏） -->
+              <div data-optional-filter="loginType" hidden class="relative shrink-0">
+                <select
+                  id="login-type-select"
+                  aria-label="登录方式"
+                  class="appearance-none h-7 py-0 pl-3 pr-7 rounded-full bg-paper border border-hairline hover:border-ink-muted/50 text-ink-muted font-body text-meta-sm focus:outline-none focus:border-celadon focus:ring-0 transition-colors cursor-pointer"
+                >
+                  <option value="">登录方式</option>
+                  <option value="手机验证码">手机验证码</option>
+                  <option value="密码+二次验证">密码+二次验证</option>
+                  <option value="企业微信">企业微信</option>
+                </select>
+                <svg class="w-3 h-3 text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </div>
+
+              <!-- 可选胶囊筛选：二次验证（默认隐藏） -->
+              <div data-optional-filter="mfa" hidden class="relative shrink-0">
+                <select
+                  id="mfa-select"
+                  aria-label="二次验证"
+                  class="appearance-none h-7 py-0 pl-3 pr-7 rounded-full bg-paper border border-hairline hover:border-ink-muted/50 text-ink-muted font-body text-meta-sm focus:outline-none focus:border-celadon focus:ring-0 transition-colors cursor-pointer"
+                >
+                  <option value="">二次验证</option>
+                  <option value="1">已开启</option>
+                  <option value="0">未开启</option>
+                </select>
+                <svg class="w-3 h-3 text-ink-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </div>
+
+              <!-- + 添加筛选 按钮与弹窗 -->
+              <div class="relative shrink-0">
+                <button
+                  id="add-filter-btn"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="add-filter-popover"
+                  class="inline-flex items-center gap-1 h-7 px-2 rounded-control text-ink-muted hover:text-celadon hover:bg-paper/80 font-body text-meta-sm transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon"
+                >
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"/><path d="M12 5v14"/>
+                  </svg>
+                  <span>添加筛选</span>
+                </button>
+
+                <div
+                  id="add-filter-popover"
+                  hidden
+                  class="absolute left-0 top-8 z-30 w-64 bg-paper border border-hairline rounded-paper shadow-paper overflow-hidden"
+                >
+                  <div class="p-2.5 border-b border-hairline">
+                    <div class="relative">
+                      <svg class="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                      </svg>
+                      <input
+                        id="add-filter-search"
+                        type="text"
+                        placeholder="搜索过滤条件"
+                        aria-label="搜索过滤条件"
+                        class="w-full h-8 pl-8 pr-2.5 rounded-control bg-desk/60 border border-hairline font-body text-meta-sm text-ink placeholder:text-ink-muted focus:bg-paper focus:outline-none focus:border-celadon transition-colors"
+                      >
+                    </div>
+                  </div>
+                  <div class="px-3 py-2 border-b border-hairline bg-desk/25 flex items-center justify-between text-meta-sm">
+                    <span id="add-filter-count" class="text-ink-muted tabular-nums">已选 1 项</span>
+                    <div class="flex items-center gap-2">
+                      <button id="add-filter-select-all" type="button" class="text-celadon hover:text-celadon-hover font-medium transition-colors">全选</button>
+                      <span class="text-hairline" aria-hidden="true">|</span>
+                      <button id="add-filter-clear" type="button" class="text-ink-muted hover:text-ink transition-colors">清除筛选项</button>
+                    </div>
+                  </div>
+                  <ul id="add-filter-list" class="p-1.5 space-y-0.5 max-h-60 overflow-y-auto">
+                    <li class="add-filter-item px-2.5 py-1.5 rounded-control flex items-center gap-2.5 text-meta-sm text-ink bg-celadon-soft/50 hover:bg-celadon-soft/75 font-medium cursor-pointer transition-colors" data-filter-key="dept" data-filter-label="所属部门">
+                      <input type="checkbox" checked tabindex="-1" class="sr-only">
+                      <span class="filter-checkbox w-4 h-4 rounded-[4px] border border-celadon bg-celadon text-paper flex items-center justify-center shrink-0 transition-colors" aria-hidden="true">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                      </span>
+                      <span>所属部门</span>
+                    </li>
+                    <li class="add-filter-item px-2.5 py-1.5 rounded-control flex items-center gap-2.5 text-meta-sm text-ink hover:bg-desk/60 cursor-pointer transition-colors" data-filter-key="time" data-filter-label="创建时间">
+                      <input type="checkbox" tabindex="-1" class="sr-only">
+                      <span class="filter-checkbox w-4 h-4 rounded-[4px] border border-hairline bg-paper text-transparent flex items-center justify-center shrink-0 transition-colors" aria-hidden="true">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                      </span>
+                      <span>创建时间</span>
+                    </li>
+                    <li class="add-filter-item px-2.5 py-1.5 rounded-control flex items-center gap-2.5 text-meta-sm text-ink hover:bg-desk/60 cursor-pointer transition-colors" data-filter-key="loginType" data-filter-label="登录方式">
+                      <input type="checkbox" tabindex="-1" class="sr-only">
+                      <span class="filter-checkbox w-4 h-4 rounded-[4px] border border-hairline bg-paper text-transparent flex items-center justify-center shrink-0 transition-colors" aria-hidden="true">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                      </span>
+                      <span>登录方式</span>
+                    </li>
+                    <li class="add-filter-item px-2.5 py-1.5 rounded-control flex items-center gap-2.5 text-meta-sm text-ink hover:bg-desk/60 cursor-pointer transition-colors" data-filter-key="mfa" data-filter-label="二次验证">
+                      <input type="checkbox" tabindex="-1" class="sr-only">
+                      <span class="filter-checkbox w-4 h-4 rounded-[4px] border border-hairline bg-paper text-transparent flex items-center justify-center shrink-0 transition-colors" aria-hidden="true">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                      </span>
+                      <span>二次验证</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                id="filter-reset-btn"
+                type="button"
+                title="重置筛选"
+                aria-label="重置筛选"
+                class="inline-flex items-center justify-center w-7 h-7 rounded-control text-ink-muted hover:text-ink hover:bg-paper/80 border border-transparent hover:border-hairline transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                </svg>
+              </button>
+              <button
+                id="filter-search-btn"
+                type="button"
+                title="查询"
+                aria-label="查询"
+                class="relative inline-flex items-center justify-center w-7 h-7 rounded-control bg-celadon hover:bg-celadon-hover text-paper shadow-nav transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <span id="filter-dirty-dot" hidden class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-danger ring-2 ring-paper" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 用户数据表格 -->
+          <div class="w-full overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="border-b border-hairline bg-desk/25 h-10">
+                  <th scope="col" class="w-12 pl-5 pr-2 font-body text-meta-sm text-ink-muted font-normal">
+                    <input id="select-all" type="checkbox" aria-label="全选" class="w-3.5 h-3.5 rounded border-hairline text-celadon focus:ring-0 cursor-pointer">
+                  </th>
+                  <th scope="col" class="w-36 px-3 font-body text-meta-sm text-ink-muted font-normal whitespace-nowrap">昵称</th>
+                  <th scope="col" class="w-36 px-3 font-body text-meta-sm text-ink-muted font-normal whitespace-nowrap">手机号</th>
+                  <th scope="col" class="w-32 px-3 font-body text-meta-sm text-ink-muted font-normal whitespace-nowrap">所属部门</th>
+                  <th scope="col" class="px-3 font-body text-meta-sm text-ink-muted font-normal whitespace-nowrap">角色</th>
+                  <th scope="col" class="w-20 px-3 font-body text-meta-sm text-ink-muted font-normal whitespace-nowrap">状态</th>
+                  <th scope="col" class="w-40 px-3 font-body text-meta-sm text-ink-muted font-normal whitespace-nowrap">创建时间</th>
+                  <th scope="col" class="w-28 pl-3 pr-5 text-right font-body text-meta-sm text-ink-muted font-normal whitespace-nowrap">操作</th>
+                </tr>
+              </thead>
+              <tbody id="user-tbody">
+              </tbody>
+            </table>
+          </div>
         </div>
-      </section>
 
-      <!-- 下方表格纸面卡 -->
-      <section aria-label="用户表格" class="flex-1 bg-paper rounded-paper shadow-paper flex flex-col justify-between">
-        <div class="w-full overflow-x-auto pt-2">
-          <table class="w-full border-collapse text-left table-fixed">
-            <thead>
-              <tr class="border-b border-hairline h-10">
-                <th scope="col" class="w-12 pl-6 pr-2 font-body text-meta-sm text-ink-muted font-normal">
-                  <input id="select-all" type="checkbox" aria-label="全选" class="w-3.5 h-3.5 rounded border-hairline text-celadon focus:ring-0 cursor-pointer">
-                </th>
-                <th scope="col" class="w-32 px-3 font-body text-meta-sm text-ink-muted font-normal whitespace-nowrap">昵称</th>
-                <th scope="col" class="w-40 px-3 font-body text-meta-sm text-ink-muted font-normal whitespace-nowrap">手机号</th>
-                <th scope="col" class="px-3 font-body text-meta-sm text-ink-muted font-normal whitespace-nowrap">角色</th>
-                <th scope="col" class="w-32 px-3 font-body text-meta-sm text-ink-muted font-normal whitespace-nowrap">状态</th>
-                <th scope="col" class="w-48 px-3 font-body text-meta-sm text-ink-muted font-normal whitespace-nowrap">创建时间</th>
-                <th scope="col" class="w-32 pl-3 pr-6 font-body text-meta-sm text-ink-muted font-normal whitespace-nowrap">操作</th>
-              </tr>
-            </thead>
-            <tbody id="user-tbody">
-            </tbody>
-          </table>
-        </div>
-
-        <!-- 纸面底部右对齐小号分页 -->
-        <div class="px-6 py-3 flex items-center justify-end gap-3">
-          <span data-design-text-token="meta-sm" class="font-mono text-meta-sm text-ink-muted tabular-nums">1–20 / 86</span>
+        <!-- 纸面底部：左侧统计 + 右侧分页 -->
+        <div class="px-5 py-3 border-t border-hairline flex items-center justify-between gap-3">
+          <span id="table-count-text" data-design-text-token="meta-sm" class="font-mono text-meta-sm text-ink-muted tabular-nums">共 15 条记录</span>
           <nav aria-label="分页" class="flex items-center gap-1">
             <button type="button" disabled aria-label="上一页" class="inline-flex items-center justify-center w-7 h-7 rounded-control text-ink-muted opacity-40 cursor-not-allowed">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -404,26 +724,108 @@
 
       <!-- 设置面板 -->
       <div id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden class="flex flex-col gap-3 min-w-0">
-        <section aria-label="系统设置" class="bg-paper rounded-paper shadow-paper px-6 py-4 flex items-center justify-between gap-4">
-          <h1 data-design-text-token="title-lg" class="font-body text-title-lg text-ink">设置</h1>
-          <button type="button" class="inline-flex items-center gap-1.5 h-control px-3.5 rounded-control bg-celadon hover:bg-celadon-hover text-paper font-body text-body-medium transition-colors shrink-0">
-            <span>保存设置</span>
-          </button>
-        </section>
-        <section class="bg-paper rounded-paper shadow-paper px-6 py-5 flex flex-col gap-4">
-          <div class="flex items-center justify-between pb-4 border-b border-hairline">
-            <div>
-              <div class="font-body text-body-medium text-ink">登录二次验证</div>
-              <div class="font-body text-meta-sm text-ink-muted mt-0.5">管理员账号登录时要求动态口令校验</div>
+        <section aria-label="系统设置" class="bg-paper rounded-paper shadow-paper overflow-hidden flex min-h-[420px]">
+          <nav aria-label="设置分类" class="w-44 shrink-0 border-r border-hairline bg-desk/35 p-3 flex flex-col gap-1">
+            <button
+              type="button"
+              data-settings-nav="basic"
+              aria-current="true"
+              class="settings-sub-link w-full h-9 px-3 rounded-control flex items-center gap-2.5 bg-celadon-soft text-celadon font-body text-body-medium transition-colors text-left"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-celadon shrink-0" aria-hidden="true"></span>
+              <span>基本信息</span>
+            </button>
+            <button
+              type="button"
+              data-settings-nav="security"
+              class="settings-sub-link w-full h-9 px-3 rounded-control flex items-center gap-2.5 text-ink-muted hover:text-ink hover:bg-paper/70 font-body text-body-md transition-colors text-left"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-transparent shrink-0" aria-hidden="true"></span>
+              <span>安全设置</span>
+            </button>
+            <button
+              type="button"
+              data-settings-nav="theme"
+              class="settings-sub-link w-full h-9 px-3 rounded-control flex items-center gap-2.5 text-ink-muted hover:text-ink hover:bg-paper/70 font-body text-body-md transition-colors text-left"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-transparent shrink-0" aria-hidden="true"></span>
+              <span>主题</span>
+            </button>
+          </nav>
+
+          <div class="flex-1 p-6 min-w-0">
+            <div id="settings-sub-basic" class="flex items-start gap-12 max-w-2xl">
+              <div class="flex-1 flex flex-col gap-4 min-w-0">
+                <div>
+                  <label for="setting-nickname" class="block font-body text-meta-sm text-ink-muted mb-1.5">昵称</label>
+                  <input
+                    id="setting-nickname"
+                    type="text"
+                    value="林晓"
+                    class="w-full h-control px-3 rounded-control bg-paper border border-hairline font-body text-body-md text-ink focus:outline-none focus:border-celadon transition-colors"
+                  >
+                </div>
+                <div>
+                  <label for="setting-phone" class="block font-body text-meta-sm text-ink-muted mb-1.5">联系电话</label>
+                  <input
+                    id="setting-phone"
+                    type="text"
+                    value="13810429581"
+                    class="w-full h-control px-3 rounded-control bg-paper border border-hairline font-mono text-mono-sm text-ink tabular-nums focus:outline-none focus:border-celadon transition-colors"
+                  >
+                </div>
+                <div class="pt-1">
+                  <button type="button" class="inline-flex items-center justify-center h-control px-4 rounded-control bg-celadon hover:bg-celadon-hover text-paper font-body text-body-medium transition-colors">
+                    更新基本信息
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center gap-3 shrink-0 pt-1">
+                <span class="font-body text-meta-sm text-ink-muted self-start">头像</span>
+                <div class="w-24 h-24 rounded-full bg-celadon-soft text-celadon flex items-center justify-center">
+                  <span class="font-body text-2xl font-medium">林</span>
+                </div>
+                <button type="button" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-control bg-paper border border-hairline hover:bg-desk font-body text-meta-sm text-ink transition-colors">
+                  <svg class="w-3.5 h-3.5 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                    <circle cx="12" cy="13" r="3"/>
+                  </svg>
+                  <span>更换头像</span>
+                </button>
+              </div>
             </div>
-            <span class="font-mono text-meta-sm text-celadon">已开启</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="font-body text-body-medium text-ink">操作日志保留周期</div>
-              <div class="font-body text-meta-sm text-ink-muted mt-0.5">系统审计记录自动归档天数</div>
+
+            <div id="settings-sub-security" hidden class="flex flex-col gap-4 max-w-xl">
+              <div class="flex items-center justify-between pb-4 border-b border-hairline">
+                <div>
+                  <div class="font-body text-body-medium text-ink">登录二次验证</div>
+                  <div class="font-body text-meta-sm text-ink-muted mt-0.5">管理员账号登录时要求动态口令校验</div>
+                </div>
+                <span class="font-mono text-meta-sm text-celadon">已开启</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-body text-body-medium text-ink">操作日志保留周期</div>
+                  <div class="font-body text-meta-sm text-ink-muted mt-0.5">系统审计记录自动归档天数</div>
+                </div>
+                <span class="font-mono text-meta-sm text-ink tabular-nums">180 天</span>
+              </div>
             </div>
-            <span class="font-mono text-meta-sm text-ink tabular-nums">180 天</span>
+
+            <div id="settings-sub-theme" hidden class="flex flex-col gap-3 max-w-xl">
+              <div class="font-body text-body-medium text-ink">界面主题</div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-control border border-celadon bg-celadon-soft/60">
+                  <div class="font-body text-body-medium text-celadon">暖宣纸（浅色）</div>
+                  <div class="font-body text-meta-sm text-ink-muted mt-0.5">米白宣纸与赭石主色</div>
+                </div>
+                <div class="p-3.5 rounded-control border border-hairline bg-paper">
+                  <div class="font-body text-body-medium text-ink">墨玉（深色）</div>
+                  <div class="font-body text-meta-sm text-ink-muted mt-0.5">深墨底色与青瓷主色</div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </div>
@@ -432,74 +834,469 @@
 
   <script>
     const users = [
-      { nickname: '陈清禾', phone: '13810429581', roles: ['超级管理员'], enabled: true, locked: true, time: '2025-11-08 09:14' },
-      { nickname: '周明远', phone: '13922847103', roles: ['系统运维', '安全审计员', '风控审核员', '数据分析师', '财务审批', '日志管理员'], enabled: true, locked: false, time: '2025-12-03 14:21' },
-      { nickname: '沈知意', phone: '13651209844', roles: ['运营专员', '活动配置员'], enabled: true, locked: false, time: '2025-12-19 10:08' },
-      { nickname: '许若愚', phone: '15801938472', roles: [], enabled: false, locked: false, time: '2026-01-04 16:47' },
-      { nickname: '顾言蹊', phone: '18674203915', roles: ['数据分析师'], enabled: true, locked: false, time: '2026-01-17 11:15' },
-      { nickname: '陆子昂', phone: '13588492017', roles: ['财务审批'], enabled: true, locked: false, time: '2026-02-02 17:52' },
-      { nickname: '程书瑶', phone: '17702948165', roles: ['系统运维'], enabled: false, locked: false, time: '2026-02-14 08:40' },
-      { nickname: '江亦辰', phone: '13760294810', roles: ['运营专员'], enabled: true, locked: false, time: '2026-03-01 15:26' },
-      { nickname: '宋闻卿', phone: '15984720193', roles: ['安全审计员', '风控审核员'], enabled: true, locked: false, time: '2026-03-12 13:02' },
-      { nickname: '唐婉清', phone: '18891037462', roles: ['客服主管'], enabled: true, locked: false, time: '2026-03-25 19:45' },
-      { nickname: '叶景行', phone: '13140928371', roles: ['内容审核员'], enabled: true, locked: false, time: '2026-04-06 09:12' },
-      { nickname: '苏晚晴', phone: '15273910482', roles: ['运营专员', '商户管理'], enabled: true, locked: false, time: '2026-04-18 15:39' },
-      { nickname: '韩叙白', phone: '18902837419', roles: ['系统运维'], enabled: true, locked: false, time: '2026-05-03 10:05' },
-      { nickname: '温舒宁', phone: '13490128347', roles: ['数据分析师'], enabled: false, locked: false, time: '2026-05-19 18:22' },
-      { nickname: '梁思成', phone: '18573019284', roles: ['财务审批'], enabled: true, locked: false, time: '2026-06-02 11:48' },
+      { nickname: '陈清禾', phone: '13810429581', dept: '技术研发部', roles: ['超级管理员'], enabled: true, locked: true, time: '2025-11-08 09:14', loginType: '密码+二次验证', mfa: true },
+      { nickname: '周明远', phone: '13922847103', dept: '技术研发部', roles: ['系统运维', '安全审计员', '风控审核员', '数据分析师', '财务审批', '日志管理员'], enabled: true, locked: false, time: '2025-12-03 14:21', loginType: '密码+二次验证', mfa: true },
+      { nickname: '沈知意', phone: '13651209844', dept: '运营中心', roles: ['运营专员', '活动配置员'], enabled: true, locked: false, time: '2025-12-19 10:08', loginType: '企业微信', mfa: true },
+      { nickname: '许若愚', phone: '15801938472', dept: '运营中心', roles: [], enabled: false, locked: false, time: '2026-01-04 16:47', loginType: '手机验证码', mfa: false },
+      { nickname: '顾言蹊', phone: '18674203915', dept: '技术研发部', roles: ['数据分析师'], enabled: true, locked: false, time: '2026-01-17 11:15', loginType: '企业微信', mfa: true },
+      { nickname: '陆子昂', phone: '13588492017', dept: '财务部', roles: ['财务审批'], enabled: true, locked: false, time: '2026-02-02 17:52', loginType: '密码+二次验证', mfa: true },
+      { nickname: '程书瑶', phone: '17702948165', dept: '技术研发部', roles: ['系统运维'], enabled: false, locked: false, time: '2026-02-14 08:40', loginType: '手机验证码', mfa: false },
+      { nickname: '江亦辰', phone: '13760294810', dept: '运营中心', roles: ['运营专员'], enabled: true, locked: false, time: '2026-03-01 15:26', loginType: '企业微信', mfa: false },
+      { nickname: '宋闻卿', phone: '15984720193', dept: '风控合规部', roles: ['安全审计员', '风控审核员'], enabled: true, locked: false, time: '2026-03-12 13:02', loginType: '密码+二次验证', mfa: true },
+      { nickname: '唐婉清', phone: '18891037462', dept: '客服部', roles: ['客服主管'], enabled: true, locked: false, time: '2026-03-25 19:45', loginType: '企业微信', mfa: false },
+      { nickname: '叶景行', phone: '13140928371', dept: '风控合规部', roles: ['内容审核员'], enabled: true, locked: false, time: '2026-04-06 09:12', loginType: '手机验证码', mfa: true },
+      { nickname: '苏晚晴', phone: '15273910482', dept: '运营中心', roles: ['运营专员', '商户管理'], enabled: true, locked: false, time: '2026-04-18 15:39', loginType: '企业微信', mfa: false },
+      { nickname: '韩叙白', phone: '18902837419', dept: '技术研发部', roles: ['系统运维'], enabled: true, locked: false, time: '2026-05-03 10:05', loginType: '密码+二次验证', mfa: true },
+      { nickname: '温舒宁', phone: '13490128347', dept: '运营中心', roles: ['数据分析师'], enabled: false, locked: false, time: '2026-05-19 18:22', loginType: '手机验证码', mfa: false },
+      { nickname: '梁思成', phone: '18573019284', dept: '财务部', roles: ['财务审批'], enabled: true, locked: false, time: '2026-06-02 11:48', loginType: '密码+二次验证', mfa: true },
     ];
 
     const tbody = document.getElementById('user-tbody');
-    tbody.innerHTML = users.map((u) => {
-      const roleText = u.roles.length
-        ? `<span class="block truncate text-ink" title="${u.roles.join('、')}">${u.roles.join('、')}</span>`
-        : `<span class="text-ink-muted">——</span>`;
+    const filterNickname = document.getElementById('filter-nickname');
+    const filterPhone = document.getElementById('filter-phone');
+    const deptSelect = document.getElementById('dept-select');
+    const statusSelect = document.getElementById('status-select');
+    const timeSelect = document.getElementById('time-select');
+    const loginTypeSelect = document.getElementById('login-type-select');
+    const mfaSelect = document.getElementById('mfa-select');
+    const filterResetBtn = document.getElementById('filter-reset-btn');
+    const tableCountText = document.getElementById('table-count-text');
+    const selectAll = document.getElementById('select-all');
+    const batchActionsBar = document.getElementById('batch-actions-bar');
+    const batchSelectedCount = document.getElementById('batch-selected-count');
+    const batchEnableBtn = document.getElementById('batch-enable-btn');
+    const batchDisableBtn = document.getElementById('batch-disable-btn');
+    const batchDeleteBtn = document.getElementById('batch-delete-btn');
+    const batchClearBtn = document.getElementById('batch-clear-btn');
+    const roleBtn = document.getElementById('role-btn');
+    const roleListbox = document.getElementById('role-listbox');
+    const roleBtnText = document.getElementById('role-btn-text');
+    const roleCountBadge = document.getElementById('role-count-badge');
+    const roleOpts = document.querySelectorAll('.role-opt');
+    const selectedRoles = new Set();
+    const selectedPhones = new Set(['13922847103', '13651209844']);
 
-      const switchTrack = u.enabled ? 'bg-celadon' : 'bg-hairline';
-      const switchKnob = u.enabled ? 'translate-x-3.5' : 'translate-x-0.5';
-      const lockedCls = u.locked ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer';
-      const statusLabel = u.enabled ? '启用' : '停用';
-      const statusLabelCls = u.enabled ? 'text-ink' : 'text-ink-muted';
+    function syncBatchBar() {
+      const rowCheckboxes = Array.from(document.querySelectorAll('.row-checkbox'));
+      const checkedCount = rowCheckboxes.filter((c) => c.checked).length;
+      if (batchActionsBar && batchSelectedCount) {
+        batchActionsBar.hidden = checkedCount === 0;
+        batchSelectedCount.textContent = String(checkedCount);
+      }
+      const all = rowCheckboxes.length > 0 && checkedCount === rowCheckboxes.length;
+      const some = checkedCount > 0 && !all;
+      selectAll.checked = all;
+      selectAll.indeterminate = some;
+    }
 
-      return `
-        <tr class="h-row border-b border-hairline hover:bg-desk/50 transition-colors">
-          <td class="pl-6 pr-2">
-            <input type="checkbox" aria-label="选择 ${u.nickname}" class="row-checkbox w-3.5 h-3.5 rounded border-hairline text-celadon focus:ring-0 cursor-pointer">
-          </td>
-          <td class="px-3 font-body text-body-medium text-ink whitespace-nowrap">${u.nickname}</td>
-          <td class="px-3 font-mono text-mono-sm font-normal text-ink tabular-nums whitespace-nowrap">${u.phone}</td>
-          <td class="px-3 font-body text-body-md min-w-0">${roleText}</td>
-          <td class="px-3 whitespace-nowrap">
-            <div class="inline-flex items-center gap-2">
+    function applyRowHighlight(tr, checked) {
+      if (!tr) return;
+      if (checked) {
+        tr.classList.add('bg-celadon-soft/35', 'hover:bg-celadon-soft/50');
+        tr.classList.remove('hover:bg-desk/45');
+      } else {
+        tr.classList.remove('bg-celadon-soft/35', 'hover:bg-celadon-soft/50');
+        tr.classList.add('hover:bg-desk/45');
+      }
+    }
+
+    function bindRowInteractions() {
+      document.querySelectorAll('.status-switch:not([disabled])').forEach((sw) => {
+        sw.addEventListener('click', () => {
+          const next = sw.getAttribute('aria-checked') !== 'true';
+          sw.setAttribute('aria-checked', String(next));
+          sw.setAttribute('title', next ? '已启用' : '已停用');
+          const knob = sw.querySelector('.switch-knob');
+          if (next) {
+            sw.classList.replace('bg-hairline', 'bg-celadon');
+            knob.classList.replace('translate-x-0.5', 'translate-x-3.5');
+          } else {
+            sw.classList.replace('bg-celadon', 'bg-hairline');
+            knob.classList.replace('translate-x-3.5', 'translate-x-0.5');
+          }
+        });
+      });
+
+      const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+      rowCheckboxes.forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const phone = cb.dataset.phone;
+          if (phone) {
+            if (cb.checked) selectedPhones.add(phone);
+            else selectedPhones.delete(phone);
+          }
+          applyRowHighlight(cb.closest('tr'), cb.checked);
+          syncBatchBar();
+        });
+      });
+      syncBatchBar();
+    }
+
+    selectAll.addEventListener('change', () => {
+      document.querySelectorAll('.row-checkbox').forEach((cb) => {
+        cb.checked = selectAll.checked;
+        const phone = cb.dataset.phone;
+        if (phone) {
+          if (cb.checked) selectedPhones.add(phone);
+          else selectedPhones.delete(phone);
+        }
+        applyRowHighlight(cb.closest('tr'), cb.checked);
+      });
+      syncBatchBar();
+    });
+
+    if (batchEnableBtn) {
+      batchEnableBtn.addEventListener('click', () => {
+        users.forEach((u) => {
+          if (selectedPhones.has(u.phone) && !u.locked) u.enabled = true;
+        });
+        renderUsers();
+      });
+    }
+    if (batchDisableBtn) {
+      batchDisableBtn.addEventListener('click', () => {
+        users.forEach((u) => {
+          if (selectedPhones.has(u.phone) && !u.locked) u.enabled = false;
+        });
+        renderUsers();
+      });
+    }
+    if (batchDeleteBtn) {
+      batchDeleteBtn.addEventListener('click', () => {
+        for (let i = users.length - 1; i >= 0; i -= 1) {
+          if (selectedPhones.has(users[i].phone) && !users[i].locked) {
+            selectedPhones.delete(users[i].phone);
+            users.splice(i, 1);
+          }
+        }
+        renderUsers();
+      });
+    }
+    if (batchClearBtn) {
+      batchClearBtn.addEventListener('click', () => {
+        selectedPhones.clear();
+        document.querySelectorAll('.row-checkbox').forEach((cb) => {
+          cb.checked = false;
+          applyRowHighlight(cb.closest('tr'), false);
+        });
+        syncBatchBar();
+      });
+    }
+
+    function renderUsers() {
+      const qNick = filterNickname.value.trim().toLowerCase();
+      const qPhone = filterPhone.value.trim();
+      const qDept = deptSelect.value;
+      const qStatus = statusSelect.value;
+      const qTime = timeSelect.value;
+      const qLoginType = loginTypeSelect ? loginTypeSelect.value : '';
+      const qMfa = mfaSelect ? mfaSelect.value : '';
+
+      const hasFilter = Boolean(qNick || qPhone || selectedRoles.size > 0 || qDept || qStatus || qTime || qLoginType || qMfa);
+
+      [deptSelect, statusSelect, timeSelect, loginTypeSelect, mfaSelect].forEach((sel) => {
+        if (!sel) return;
+        if (sel.value) {
+          sel.classList.remove('text-ink-muted');
+          sel.classList.add('text-ink', 'border-celadon/60', 'bg-celadon-soft/25');
+        } else {
+          sel.classList.add('text-ink-muted');
+          sel.classList.remove('text-ink', 'border-celadon/60', 'bg-celadon-soft/25');
+        }
+      });
+
+      const filtered = users.filter((u) => {
+        if (qNick && !u.nickname.toLowerCase().includes(qNick)) return false;
+        if (qPhone && !u.phone.includes(qPhone)) return false;
+        if (qDept && u.dept !== qDept) return false;
+        if (qStatus === '1' && !u.enabled) return false;
+        if (qStatus === '0' && u.enabled) return false;
+        if (qTime && !u.time.startsWith(qTime)) return false;
+        if (qLoginType && u.loginType !== qLoginType) return false;
+        if (qMfa === '1' && !u.mfa) return false;
+        if (qMfa === '0' && u.mfa) return false;
+        if (selectedRoles.size > 0 && !u.roles.some((r) => selectedRoles.has(r))) return false;
+        return true;
+      });
+
+      if (tableCountText) {
+        tableCountText.textContent = hasFilter ? `筛选结果 ${filtered.length} / ${users.length} 条` : `共 ${users.length} 条记录`;
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-12 text-center font-body text-meta-sm text-ink-muted">暂无匹配的用户记录</td>
+          </tr>
+        `;
+        bindRowInteractions();
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((u) => {
+        let roleHtml = '<span class="text-ink-muted">——</span>';
+        if (u.roles.length > 0) {
+          const visibleRoles = u.roles.slice(0, 2).map((r) =>
+            `<span class="inline-flex items-center h-5 px-2 rounded bg-desk/75 text-ink font-body text-meta-sm whitespace-nowrap">${r}</span>`
+          ).join('');
+          const extra = u.roles.length > 2
+            ? `<span class="inline-flex items-center h-5 px-1.5 rounded bg-celadon-soft text-celadon font-mono text-meta-sm whitespace-nowrap" title="${u.roles.join('、')}">+${u.roles.length - 2}</span>`
+            : '';
+          roleHtml = `<div class="flex flex-wrap items-center gap-1" title="${u.roles.join('、')}">${visibleRoles}${extra}</div>`;
+        }
+
+        const isChecked = selectedPhones.has(u.phone);
+        const rowBgCls = isChecked ? 'bg-celadon-soft/35 hover:bg-celadon-soft/50' : 'hover:bg-desk/45';
+        const switchTrack = u.enabled ? 'bg-celadon' : 'bg-hairline';
+        const switchKnob = u.enabled ? 'translate-x-3.5' : 'translate-x-0.5';
+        const lockedCls = u.locked ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer';
+
+        return `
+          <tr class="h-11 border-b border-hairline/80 ${rowBgCls} transition-colors">
+            <td class="pl-5 pr-2">
+              <input type="checkbox" data-phone="${u.phone}" ${isChecked ? 'checked' : ''} aria-label="选择 ${u.nickname}" class="row-checkbox w-3.5 h-3.5 rounded border-hairline text-celadon focus:ring-0 cursor-pointer">
+            </td>
+            <td class="px-3 font-body text-body-medium text-ink whitespace-nowrap">${u.nickname}</td>
+            <td class="px-3 font-mono text-mono-sm font-normal text-ink tabular-nums whitespace-nowrap">${u.phone}</td>
+            <td class="px-3 font-body text-meta-sm text-ink-muted whitespace-nowrap">${u.dept}</td>
+            <td class="px-3 min-w-0">${roleHtml}</td>
+            <td class="px-3 whitespace-nowrap">
               <button
                 type="button"
                 role="switch"
                 aria-checked="${u.enabled}"
                 aria-label="切换 ${u.nickname} 状态"
+                title="${u.enabled ? '已启用' : '已停用'}"
                 ${u.locked ? 'disabled' : ''}
                 class="status-switch relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${switchTrack} ${lockedCls}"
               >
                 <span class="switch-knob inline-block h-3 w-3 transform rounded-full bg-paper transition-transform ${switchKnob}"></span>
               </button>
-              <span class="status-text font-body text-meta-sm ${statusLabelCls}">${statusLabel}</span>
-            </div>
-          </td>
-          <td class="px-3 font-mono text-mono-sm text-ink-muted tabular-nums whitespace-nowrap">${u.time}</td>
-          <td class="pl-3 pr-6 font-body text-body-md whitespace-nowrap">
-            <div class="inline-flex items-center gap-4">
-              <button type="button" class="text-ink-muted hover:text-celadon transition-colors">编辑</button>
-              <button type="button" class="text-danger hover:text-danger-hover transition-colors">删除</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('');
+            </td>
+            <td class="px-3 font-mono text-mono-sm text-ink-muted tabular-nums whitespace-nowrap">${u.time}</td>
+            <td class="pl-3 pr-5 text-right font-body text-meta-sm whitespace-nowrap">
+              <div class="inline-flex items-center justify-end gap-3.5">
+                <button type="button" class="text-ink-muted hover:text-celadon transition-colors">编辑</button>
+                <button type="button" class="text-danger hover:text-danger-hover transition-colors">删除</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
 
-    const roleBtn = document.getElementById('role-btn');
-    const roleListbox = document.getElementById('role-listbox');
-    const roleBtnText = document.getElementById('role-btn-text');
-    const roleOpts = document.querySelectorAll('.role-opt');
-    const selectedRoles = new Set();
+      bindRowInteractions();
+    }
+
+    renderUsers();
+
+    let queryMode = 'click';
+    const filterSearchBtn = document.getElementById('filter-search-btn');
+    const filterDirtyDot = document.getElementById('filter-dirty-dot');
+    const queryModeBtns = document.querySelectorAll('[data-query-mode]');
+
+    function triggerFilterQuery() {
+      if (filterDirtyDot) filterDirtyDot.hidden = true;
+      renderUsers();
+    }
+
+    function onFilterConditionChanged(triggerOnBlurMode) {
+      if (queryMode === 'blur') {
+        if (triggerOnBlurMode) triggerFilterQuery();
+      } else {
+        if (filterDirtyDot) filterDirtyDot.hidden = false;
+      }
+    }
+
+    function setQueryMode(mode) {
+      queryMode = mode;
+      queryModeBtns.forEach((btn) => {
+        const active = btn.dataset.queryMode === mode;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.className = active
+          ? 'h-6 px-2 rounded-[4px] bg-paper text-ink shadow-nav font-body text-[11px] font-medium transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon'
+          : 'h-6 px-2 rounded-[4px] text-ink-muted hover:text-ink font-body text-[11px] transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon';
+      });
+      if (filterSearchBtn) filterSearchBtn.hidden = (mode === 'blur');
+      if (mode === 'blur') {
+        triggerFilterQuery();
+      }
+    }
+
+    queryModeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setQueryMode(btn.dataset.queryMode));
+    });
+
+    if (filterSearchBtn) {
+      filterSearchBtn.addEventListener('click', triggerFilterQuery);
+    }
+
+    [filterNickname, filterPhone].forEach((input) => {
+      input.addEventListener('input', () => {
+        if (queryMode === 'click' && filterDirtyDot) filterDirtyDot.hidden = false;
+      });
+      input.addEventListener('blur', () => onFilterConditionChanged(true));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') triggerFilterQuery();
+      });
+    });
+    [deptSelect, statusSelect, timeSelect, loginTypeSelect, mfaSelect].forEach((sel) => {
+      if (sel) sel.addEventListener('change', () => onFilterConditionChanged(true));
+    });
+
+    function syncRoleFilterUI() {
+      roleOpts.forEach((opt) => {
+        const role = opt.dataset.role;
+        const selected = selectedRoles.has(role);
+        const cb = opt.querySelector('input[type="checkbox"]');
+        const box = opt.querySelector('.role-checkbox');
+        if (cb) cb.checked = selected;
+        opt.setAttribute('aria-selected', String(selected));
+        if (selected) {
+          opt.classList.add('bg-celadon-soft/50', 'hover:bg-celadon-soft/75', 'font-medium');
+          opt.classList.remove('hover:bg-desk/60');
+          if (box) {
+            box.classList.add('border-celadon', 'bg-celadon', 'text-paper');
+            box.classList.remove('border-hairline', 'bg-paper', 'text-transparent');
+          }
+        } else {
+          opt.classList.remove('bg-celadon-soft/50', 'hover:bg-celadon-soft/75', 'font-medium');
+          opt.classList.add('hover:bg-desk/60');
+          if (box) {
+            box.classList.remove('border-celadon', 'bg-celadon', 'text-paper');
+            box.classList.add('border-hairline', 'bg-paper', 'text-transparent');
+          }
+        }
+      });
+
+      if (selectedRoles.size === 0) {
+        if (roleCountBadge) roleCountBadge.hidden = true;
+        roleBtn.classList.add('text-ink-muted', 'bg-paper', 'border-hairline');
+        roleBtn.classList.remove('text-celadon', 'bg-celadon-soft/60', 'border-celadon/45', 'font-medium');
+      } else {
+        if (roleCountBadge) {
+          roleCountBadge.hidden = false;
+          roleCountBadge.textContent = String(selectedRoles.size);
+        }
+        roleBtn.classList.remove('text-ink-muted', 'bg-paper', 'border-hairline');
+        roleBtn.classList.add('text-celadon', 'bg-celadon-soft/60', 'border-celadon/45', 'font-medium');
+      }
+    }
+
+    filterResetBtn.addEventListener('click', () => {
+      filterNickname.value = '';
+      filterPhone.value = '';
+      deptSelect.value = '';
+      statusSelect.value = '';
+      timeSelect.value = '';
+      if (loginTypeSelect) loginTypeSelect.value = '';
+      if (mfaSelect) mfaSelect.value = '';
+      selectedRoles.clear();
+      syncRoleFilterUI();
+      triggerFilterQuery();
+    });
+
+    const addFilterBtn = document.getElementById('add-filter-btn');
+    const addFilterPopover = document.getElementById('add-filter-popover');
+    const addFilterSearch = document.getElementById('add-filter-search');
+    const addFilterCount = document.getElementById('add-filter-count');
+    const addFilterSelectAll = document.getElementById('add-filter-select-all');
+    const addFilterClear = document.getElementById('add-filter-clear');
+    const addFilterItems = document.querySelectorAll('.add-filter-item');
+
+    function syncOptionalFilters() {
+      let count = 0;
+      addFilterItems.forEach((item) => {
+        const key = item.dataset.filterKey;
+        const cb = item.querySelector('input[type="checkbox"]');
+        const box = item.querySelector('.filter-checkbox');
+        const target = document.querySelector(`[data-optional-filter="${key}"]`);
+        if (cb.checked) {
+          count += 1;
+          item.classList.add('bg-celadon-soft/50', 'hover:bg-celadon-soft/75', 'font-medium');
+          item.classList.remove('hover:bg-desk/60');
+          if (box) {
+            box.classList.add('border-celadon', 'bg-celadon', 'text-paper');
+            box.classList.remove('border-hairline', 'bg-paper', 'text-transparent');
+          }
+        } else {
+          item.classList.remove('bg-celadon-soft/50', 'hover:bg-celadon-soft/75', 'font-medium');
+          item.classList.add('hover:bg-desk/60');
+          if (box) {
+            box.classList.remove('border-celadon', 'bg-celadon', 'text-paper');
+            box.classList.add('border-hairline', 'bg-paper', 'text-transparent');
+          }
+        }
+        if (target) {
+          target.hidden = !cb.checked;
+          if (!cb.checked) {
+            const sel = target.querySelector('select');
+            if (sel && sel.value) sel.value = '';
+          }
+        }
+      });
+      if (addFilterCount) addFilterCount.textContent = `已选 ${count} 项`;
+      renderUsers();
+    }
+
+    function setAddFilterOpen(open) {
+      if (!addFilterBtn || !addFilterPopover) return;
+      addFilterPopover.hidden = !open;
+      addFilterBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        addFilterBtn.className = 'inline-flex items-center gap-1 h-7 px-2 rounded-control bg-celadon-soft text-celadon font-body text-meta-sm font-medium transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon';
+      } else {
+        addFilterBtn.className = 'inline-flex items-center gap-1 h-7 px-2 rounded-control text-ink-muted hover:text-celadon hover:bg-paper/80 font-body text-meta-sm transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon';
+      }
+    }
+
+    if (addFilterBtn && addFilterPopover) {
+      addFilterBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = addFilterPopover.hidden;
+        setAddFilterOpen(open);
+        if (open && addFilterSearch) addFilterSearch.focus();
+      });
+
+      addFilterPopover.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+
+      if (addFilterSearch) {
+        addFilterSearch.addEventListener('input', () => {
+          const q = addFilterSearch.value.trim().toLowerCase();
+          addFilterItems.forEach((item) => {
+            const label = (item.dataset.filterLabel || '').toLowerCase();
+            item.hidden = q ? !label.includes(q) : false;
+          });
+        });
+      }
+
+      addFilterItems.forEach((item) => {
+        item.addEventListener('click', () => {
+          const cb = item.querySelector('input[type="checkbox"]');
+          cb.checked = !cb.checked;
+          syncOptionalFilters();
+        });
+      });
+
+      if (addFilterSelectAll) {
+        addFilterSelectAll.addEventListener('click', () => {
+          addFilterItems.forEach((item) => {
+            item.querySelector('input[type="checkbox"]').checked = true;
+          });
+          syncOptionalFilters();
+        });
+      }
+
+      if (addFilterClear) {
+        addFilterClear.addEventListener('click', () => {
+          addFilterItems.forEach((item) => {
+            item.querySelector('input[type="checkbox"]').checked = false;
+          });
+          syncOptionalFilters();
+        });
+      }
+    }
 
     roleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -512,25 +1309,13 @@
       opt.addEventListener('click', (e) => {
         e.stopPropagation();
         const role = opt.dataset.role;
-        const cb = opt.querySelector('input[type="checkbox"]');
         if (selectedRoles.has(role)) {
           selectedRoles.delete(role);
-          cb.checked = false;
-          opt.setAttribute('aria-selected', 'false');
         } else {
           selectedRoles.add(role);
-          cb.checked = true;
-          opt.setAttribute('aria-selected', 'true');
         }
-        if (selectedRoles.size === 0) {
-          roleBtnText.textContent = '角色';
-          roleBtn.classList.add('text-ink-muted');
-          roleBtn.classList.remove('text-ink');
-        } else {
-          roleBtnText.textContent = Array.from(selectedRoles).join('、');
-          roleBtn.classList.remove('text-ink-muted');
-          roleBtn.classList.add('text-ink');
-        }
+        syncRoleFilterUI();
+        onFilterConditionChanged(true);
       });
     });
 
@@ -539,44 +1324,13 @@
         roleListbox.hidden = true;
         roleBtn.setAttribute('aria-expanded', 'false');
       }
+      if (addFilterPopover && !addFilterPopover.hidden) {
+        setAddFilterOpen(false);
+      }
     });
 
-    document.querySelectorAll('.status-switch:not([disabled])').forEach((sw) => {
-      sw.addEventListener('click', () => {
-        const next = sw.getAttribute('aria-checked') !== 'true';
-        sw.setAttribute('aria-checked', String(next));
-        const knob = sw.querySelector('.switch-knob');
-        const label = sw.parentElement.querySelector('.status-text');
-        if (next) {
-          sw.classList.replace('bg-hairline', 'bg-celadon');
-          knob.classList.replace('translate-x-0.5', 'translate-x-3.5');
-          label.textContent = '启用';
-          label.classList.replace('text-ink-muted', 'text-ink');
-        } else {
-          sw.classList.replace('bg-celadon', 'bg-hairline');
-          knob.classList.replace('translate-x-3.5', 'translate-x-0.5');
-          label.textContent = '停用';
-          label.classList.replace('text-ink', 'text-ink-muted');
-        }
-      });
-    });
-
-    const selectAll = document.getElementById('select-all');
-    const rowCheckboxes = document.querySelectorAll('.row-checkbox');
-    selectAll.addEventListener('change', () => {
-      rowCheckboxes.forEach((cb) => { cb.checked = selectAll.checked; });
-    });
-    rowCheckboxes.forEach((cb) => {
-      cb.addEventListener('change', () => {
-        const all = Array.from(rowCheckboxes).every((c) => c.checked);
-        const some = Array.from(rowCheckboxes).some((c) => c.checked);
-        selectAll.checked = all;
-        selectAll.indeterminate = some && !all;
-      });
-    });
-
-    const tabKeys = ['users', 'roles', 'settings'];
-    const tabTitles = { users: '用户', roles: '角色', settings: '设置' };
+    const tabKeys = ['workbench', 'users', 'roles', 'settings'];
+    const tabTitles = { workbench: '工作台', users: '用户', roles: '角色', settings: '设置' };
     let activeTab = 'users';
 
     function activateTab(key) {
@@ -595,23 +1349,30 @@
         const isCurrent = k === key;
         const tabWrap = document.querySelector(`[data-tab-wrap="${k}"]`);
         const tabBtn = document.querySelector(`[data-tab-key="${k}"]`);
-        const dot = tabBtn ? tabBtn.querySelector('span:first-child') : null;
+        const isPinned = tabWrap && tabWrap.dataset.tabPinned === 'true';
+        const dot = !isPinned && tabBtn ? tabBtn.querySelector('span:first-child') : null;
+        const icon = isPinned && tabBtn ? tabBtn.querySelector('svg') : null;
         const panel = document.getElementById(`panel-${k}`);
         const navLink = document.querySelector(`[data-nav-key="${k}"]`);
 
         if (tabWrap && tabBtn) {
           const closeBtn = tabWrap.querySelector('[data-tab-close]');
           tabBtn.setAttribute('aria-selected', String(isCurrent));
+          const btnPadding = isPinned ? 'px-1' : 'pl-1 pr-0.5';
           if (isCurrent) {
-            tabWrap.className = 'group inline-flex items-center rounded-control bg-paper shadow-nav border border-hairline/70 transition-colors shrink-0';
-            tabBtn.className = 'inline-flex items-center gap-2 h-8 pl-3 pr-1.5 text-celadon font-body text-meta-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon rounded-l-control';
-            if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-celadon shrink-0';
-            if (closeBtn) closeBtn.className = 'inline-flex items-center justify-center w-6 h-8 pr-1 text-ink-muted hover:text-ink transition-colors rounded-r-control focus:outline-none';
+            tabWrap.className = isPinned
+              ? 'group inline-flex items-center h-full border-b-2 border-celadon transition-colors shrink-0'
+              : 'group inline-flex items-center gap-1 h-full border-b-2 border-celadon transition-colors shrink-0';
+            tabBtn.className = `inline-flex items-center gap-1.5 h-full ${btnPadding} text-celadon font-body text-meta-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon`;
+            if (icon) icon.setAttribute('class', 'w-3.5 h-3.5 text-celadon shrink-0');
+            if (closeBtn) closeBtn.className = 'inline-flex items-center justify-center w-4 h-4 rounded-sm text-ink-muted hover:text-ink hover:bg-desk/80 opacity-100 transition-opacity focus:outline-none';
           } else {
-            tabWrap.className = 'group inline-flex items-center rounded-control bg-transparent hover:bg-paper/70 border border-transparent hover:border-hairline/70 transition-colors shrink-0';
-            tabBtn.className = 'inline-flex items-center gap-2 h-8 pl-3 pr-1.5 text-ink-muted hover:text-ink font-body text-meta-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon rounded-l-control';
-            if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-ink-muted/40 shrink-0';
-            if (closeBtn) closeBtn.className = 'inline-flex items-center justify-center w-6 h-8 pr-1 text-ink-muted/70 hover:text-ink transition-colors rounded-r-control focus:outline-none';
+            tabWrap.className = isPinned
+              ? 'group inline-flex items-center h-full border-b-2 border-transparent transition-colors shrink-0'
+              : 'group inline-flex items-center gap-1 h-full border-b-2 border-transparent transition-colors shrink-0';
+            tabBtn.className = `inline-flex items-center gap-1.5 h-full ${btnPadding} text-ink-muted hover:text-ink font-body text-meta-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon`;
+            if (icon) icon.setAttribute('class', 'w-3.5 h-3.5 text-ink-muted shrink-0');
+            if (closeBtn) closeBtn.className = 'inline-flex items-center justify-center w-4 h-4 rounded-sm text-ink-muted hover:text-ink hover:bg-desk/80 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity focus:outline-none';
           }
         }
 
@@ -636,6 +1397,22 @@
     document.querySelectorAll('[data-tab-key]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activateTab(btn.dataset.tabKey);
+      });
+    });
+
+    document.querySelectorAll('[data-quick-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activateTab(btn.dataset.quickTab);
+      });
+    });
+
+    const workbenchSearchInput = document.getElementById('workbench-search-input');
+    document.querySelectorAll('.workbench-recent-query').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (workbenchSearchInput) {
+          workbenchSearchInput.value = chip.textContent.trim();
+          workbenchSearchInput.focus();
+        }
       });
     });
 
@@ -710,6 +1487,36 @@
 
     sidebarToggle.addEventListener('click', () => {
       setSidebarCollapsed(sidebar.dataset.collapsed !== 'true');
+    });
+
+    const settingsSubKeys = ['basic', 'security', 'theme'];
+    function activateSettingsSub(key) {
+      settingsSubKeys.forEach((k) => {
+        const isCurrent = k === key;
+        const btn = document.querySelector(`[data-settings-nav="${k}"]`);
+        const panel = document.getElementById(`settings-sub-${k}`);
+        if (btn) {
+          const dot = btn.querySelector('span:first-child');
+          if (isCurrent) {
+            btn.setAttribute('aria-current', 'true');
+            btn.className = 'settings-sub-link w-full h-9 px-3 rounded-control flex items-center gap-2.5 bg-celadon-soft text-celadon font-body text-body-medium transition-colors text-left';
+            if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-celadon shrink-0';
+          } else {
+            btn.removeAttribute('aria-current');
+            btn.className = 'settings-sub-link w-full h-9 px-3 rounded-control flex items-center gap-2.5 text-ink-muted hover:text-ink hover:bg-paper/70 font-body text-body-md transition-colors text-left';
+            if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-transparent shrink-0';
+          }
+        }
+        if (panel) {
+          panel.hidden = !isCurrent;
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-settings-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activateSettingsSub(btn.dataset.settingsNav);
+      });
     });
   </script>
 </body>

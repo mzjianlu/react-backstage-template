@@ -3,10 +3,10 @@ import { Button, Layout, Spin, Tooltip, theme as antdTheme } from 'antd'
 import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router'
 import { DecorationSlot } from '@/theme'
-import { useThemeStore, useUserStore } from '@/stores'
+import { useThemeStore, useUserStore, useVisitStore } from '@/stores'
 import { getCurrentUser } from '@/services/user'
 import WorkspaceTabs from './WorkspaceTabs'
-import AppPageHeader from './PageHeader'
+import { useWorkspaceTabs } from './useWorkspaceTabs'
 import SideMenu from './SideMenu'
 import ThemeToggle from './ThemeToggle'
 import UserMenu from './UserMenu'
@@ -30,11 +30,18 @@ export default function AppLayout() {
     return () => media.removeEventListener('change', update)
   }, [])
   const setCollapsed = useThemeStore((state) => state.setCollapsed)
+  const workspace = useWorkspaceTabs(ready)
+  const { visitPath } = workspace
+  const addVisit = useVisitStore((state) => state.addVisit)
   const surface = {
     background: token.colorBgContainer,
     borderColor: token.colorBorderSecondary,
     color: token.colorText,
   }
+
+  useEffect(() => {
+    if (ready && visitPath) addVisit(visitPath)
+  }, [addVisit, ready, visitPath])
 
   useEffect(() => {
     let cancelled = false
@@ -79,7 +86,7 @@ export default function AppLayout() {
             {!collapsed && <span className="truncate">汤圆</span>}
           </div>
           <div className="min-h-0 flex-1 overflow-auto">
-            <SideMenu collapsed={collapsed} />
+            <SideMenu collapsed={collapsed} tabPaths={workspace.paths} />
           </div>
           <DecorationSlot name="sidebar" className="overflow-hidden" />
           <div hidden={narrow} className={`app-fold flex border-t ${collapsed ? 'justify-center' : ''}`} style={{ borderColor: surface.borderColor }}>
@@ -98,11 +105,11 @@ export default function AppLayout() {
       <Layout className="app-workspace min-h-0 min-w-0" style={{ background: token.colorBgLayout }}>
         <Layout.Header
           className="relative flex shrink-0 items-center border-b px-4"
-          style={{ ...surface, height: 48, lineHeight: '48px' }}
+          style={{ ...surface, height: 44, lineHeight: 'normal' }}
         >
           <DecorationSlot name="header" className="absolute inset-y-0 left-4 overflow-hidden" style={{ width: 160 }} />
-          <AppPageHeader />
-          <div className="ml-auto flex items-center gap-2">
+          <WorkspaceTabs tabs={workspace.tabs} activeKey={workspace.activeKey} onClose={workspace.close} />
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <ThemeToggle />
             <UserMenu />
           </div>
@@ -114,9 +121,6 @@ export default function AppLayout() {
             paddingInline: 'var(--app-page-padding, 24px)',
           }}
         >
-          <div className="shrink-0">
-            <WorkspaceTabs />
-          </div>
           <div className="relative z-[1] min-h-0 flex-1">
             <DecorationSlot name="page-corner" className="pointer-events-none absolute top-0 right-0 z-10" />
             <DecorationSlot name="action" className="pointer-events-none absolute right-0 bottom-0 z-10" />

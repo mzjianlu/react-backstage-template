@@ -90,7 +90,12 @@ function openKeysForPath(pathname: string, nodes: MenuNode[]): string[] {
   return []
 }
 
-export default function SideMenu({ collapsed }: { collapsed: boolean }) {
+interface SideMenuProps {
+  collapsed: boolean
+  tabPaths: ReadonlyMap<string, string>
+}
+
+export default function SideMenu({ collapsed, tabPaths }: SideMenuProps) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const user = useUserStore((state) => state.user)
@@ -134,7 +139,7 @@ export default function SideMenu({ collapsed }: { collapsed: boolean }) {
       items={toItems(menus)}
       className="h-full border-e-0"
       onClick={({ key }) => {
-        if (paths.has(key) && key !== pathname && key !== selected) navigate(key)
+        if (paths.has(key) && key !== pathname && key !== selected) navigate(tabPaths.get(key) ?? key)
       }}
     />
   )

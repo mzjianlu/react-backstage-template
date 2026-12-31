@@ -14,7 +14,6 @@ export function userColumns(
   onUpdated: () => void,
 ): TableColumnsType<User> {
   return [
-    { title: "手机号", dataIndex: 'phone', key: 'phone', className: 'app-numeric' },
     {
       title: "昵称",
       dataIndex: 'nickname',
@@ -22,6 +21,7 @@ export function userColumns(
       ellipsis: { showTitle: false },
       render: (nickname: string) => <EllipsisTooltip>{nickname}</EllipsisTooltip>,
     },
+    { title: "手机号", dataIndex: 'phone', key: 'phone', className: 'app-numeric' },
     {
       title: "角色",
       dataIndex: 'roles',

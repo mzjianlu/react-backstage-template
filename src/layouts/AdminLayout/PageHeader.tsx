@@ -1,7 +1,7 @@
 import { Breadcrumb } from 'antd'
 import { Link, useLocation } from 'react-router'
 import { useUserStore } from '@/stores'
-import { accountMenus } from '@/pages/system/settings/menu'
+import { getSettingsItem } from '@/pages/system/settings/menu'
 import { MenuType } from '@/types/menu'
 import { appMenu } from '@/router'
 import { filterMenuByUser, findMenuTrail } from '@/router/menuUtils'
@@ -11,11 +11,11 @@ export default function AppPageHeader() {
   const { pathname } = useLocation()
   const user = useUserStore((state) => state.user)
   const trail = findMenuTrail(pathname, filterMenuByUser(appMenu, user))
-  const settingsTab = accountMenus.find((item) => pathname.endsWith(`/${item.path}`))
+  const settingsTab = getSettingsItem(pathname)
 
   const items = [
     ...trail.map((node, index) => {
-      const last = index === trail.length - 1 && !settingsTab
+      const last = index === trail.length - 1
       const linkable = !last && node.type === MenuType.Menu
       return {
         title: linkable ? <Link to={node.path}>{node.name}</Link> : node.name,

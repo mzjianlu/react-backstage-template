@@ -1,18 +1,36 @@
 import { Button, Card, Col, Form, Row, Space } from 'antd'
-import type { FormItemProps } from 'antd'
+import type { FormInstance, FormItemProps } from 'antd'
 import type { ReactNode } from 'react'
 
 export type SearchFormProps<Q> = {
   onSearch: (values?: Q) => void
+  compactForm?: FormInstance<Q>
+  title?: ReactNode
+  tools?: ReactNode
   children: ReactNode
 }
 
 /** 列表页顶部筛选。查询提交字段值，重置清空并传 undefined。 */
-export function SearchForm<Q>({ onSearch, children }: SearchFormProps<Q>) {
-  const [form] = Form.useForm<Q>()
+export function SearchForm<Q>({ onSearch, title, tools, children, compactForm }: SearchFormProps<Q>) {
+  const [form] = Form.useForm<Q>(compactForm)
+
+  if (compactForm) {
+    return (
+      <div className="app-compact-filters shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+          <h1 className="m-0 text-sm font-medium">{title}</h1>
+          {tools}
+        </div>
+        <Form form={form} onFinish={onSearch} className="flex flex-wrap items-center gap-2">
+          {children}
+        </Form>
+      </div>
+    )
+  }
 
   return (
     <Card className="app-filters shrink-0" styles={{ body: { padding: 'var(--app-gap, 16px)' } }}>
+      {title && <h1 className="m-0 shrink-0 text-xl leading-7 font-semibold">{title}</h1>}
       <Form form={form} onFinish={onSearch} labelCol={{ style: { width: 88 } }} colon>
         <Row gutter={[16, 16]} align="middle" wrap>
           {children}
@@ -33,6 +51,7 @@ export function SearchForm<Q>({ onSearch, children }: SearchFormProps<Q>) {
           </Col>
         </Row>
       </Form>
+      {tools}
     </Card>
   )
 }

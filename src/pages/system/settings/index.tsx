@@ -1,40 +1,31 @@
-import { Card, Menu } from 'antd'
-import { Outlet, useLocation, useNavigate } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 import { NotFound } from '@/pages/error'
-import { accountMenus } from './menu'
+import { accountMenus, getSettingsItem } from './menu'
 
 export default function SettingsPage() {
-  const navigate = useNavigate()
   const { pathname } = useLocation()
-  const current = accountMenus.find((item) => pathname.endsWith(`/${item.path}`))
-  const isIndex = pathname === '/system/settings' || pathname === '/system/settings/'
-  if (!current && !isIndex) {
+  const current = getSettingsItem(pathname)
+  if (!current) {
     return <NotFound />
   }
 
   return (
-    <div
-      className="flex h-full min-h-0 flex-col md:flex-row"
-      style={{ gap: 'var(--app-gap, 16px)' }}
-    >
-      <nav className="app-settings-nav w-full shrink-0 md:h-full md:w-48">
-        <Menu
-          mode="inline"
-          selectedKeys={current ? [current.path] : []}
-          items={accountMenus.map((item) => ({ key: item.path, label: item.label }))}
-          className="h-full border-e-0"
-          onClick={({ key }) => {
-            if (key !== current?.path) navigate(key)
-          }}
-        />
+    <div className="app-surface app-settings flex h-full min-h-0 flex-col overflow-hidden md:flex-row">
+      <nav aria-label="设置分类" className="app-settings-nav flex shrink-0 gap-1 overflow-auto p-3 md:w-44 md:flex-col">
+        {accountMenus.map(({ path, label }) => (
+          <Link
+            key={path}
+            to={path === current.path ? pathname : path}
+            aria-current={path === current.path ? 'page' : undefined}
+            className="flex h-9 shrink-0 items-center gap-2.5 px-3"
+          >
+            {label}
+          </Link>
+        ))}
       </nav>
-      <Card
-        className="min-h-0 min-w-0 flex-1 overflow-hidden"
-        classNames={{ body: 'h-full overflow-auto' }}
-        styles={{ body: { padding: '16px 24px' } }}
-      >
+      <div className="min-h-0 min-w-0 flex-1 overflow-auto p-4 md:p-8">
         <Outlet />
-      </Card>
+      </div>
     </div>
   )
 }

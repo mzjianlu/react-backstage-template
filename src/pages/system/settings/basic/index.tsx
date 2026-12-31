@@ -50,12 +50,12 @@ export default function BasicPage() {
   }
 
   return (
-    <div className="flex flex-wrap" style={{ gap: 'var(--app-gap, 16px)' }}>
+    <div className="app-profile flex max-w-2xl flex-wrap items-start gap-x-14 gap-y-6">
       <Form
         form={form}
         layout="vertical"
         requiredMark={false}
-        className="w-full max-w-[448px] flex-1"
+        className="min-w-0 flex-[1_1_300px]"
         onFinish={onSubmit}
       >
         <Form.Item
@@ -76,7 +76,7 @@ export default function BasicPage() {
             { pattern: chinesePhonePattern, message: "请输入正确的联系电话" },
           ]}
         >
-          <Input placeholder={"请输入"} maxLength={11} />
+          <Input className="app-numeric" placeholder={"请输入"} maxLength={11} />
         </Form.Item>
         <Form.Item>
           <Permission code="user:update">
@@ -86,58 +86,56 @@ export default function BasicPage() {
           </Permission>
         </Form.Item>
       </Form>
-      <div>
-        <h2 className="app-block-title" style={{ borderBottom: 'none' }}>头像</h2>
-        <div className="app-block-body inline-flex flex-col items-center" style={{ gap: 'var(--app-gap, 16px)' }}>
-          <UserAvatar round size={144} src={user?.extra?.avatar} name={user?.nickname} />
-          <Permission code="user:update">
-            <ChunkUpload
-              className="items-center"
-              type={UploadType.Local}
-              accept={avatarAccept.join(',')}
-              showUploadList={false}
-              validateFile={(file) => {
-                if (!avatarAccept.includes(file.type)) {
-                  return "头像仅支持 jpg、png、gif、webp"
+      <div className="app-profile-avatar flex flex-col items-center gap-3.5">
+        <span className="self-start text-[13px]">头像</span>
+        <UserAvatar round size={112} src={user?.extra?.avatar} name={user?.nickname} />
+        <Permission code="user:update">
+          <ChunkUpload
+            className="min-w-0! w-28 items-center"
+            type={UploadType.Local}
+            accept={avatarAccept.join(',')}
+            showUploadList={false}
+            validateFile={(file) => {
+              if (!avatarAccept.includes(file.type)) {
+                return "头像仅支持 jpg、png、gif、webp"
+              }
+              if (file.size > maxAvatarBytes) {
+                return "头像不能超过2MB"
+              }
+            }}
+            onSuccess={async (file) => {
+              try {
+                if (!user) {
+                  return
                 }
-                if (file.size > maxAvatarBytes) {
-                  return "头像不能超过2MB"
-                }
-              }}
-              onSuccess={async (file) => {
-                try {
-                  if (!user) {
-                    return
-                  }
-                  const avatar = /^(https?:|data:|blob:)/i.test(file.path)
-                    ? file.path
-                    : `/file/${file.name}`
-                  const payload = await updateProfile({
-                    nickname: user.nickname,
-                    phone: user.phone,
-                    extra: { avatar },
-                  })
-                  message(payload.type, payload.message)
-                  const currentPayload = await getCurrentUser()
-                  setUser(currentPayload.data)
-                } catch (err) {
-                  const failed = readApiError(err, "上传头像失败")
-                  message(failed.type, failed.message)
-                }
-              }}
-              onError={(err) => {
+                const avatar = /^(https?:|data:|blob:)/i.test(file.path)
+                  ? file.path
+                  : `/file/${file.name}`
+                const payload = await updateProfile({
+                  nickname: user.nickname,
+                  phone: user.phone,
+                  extra: { avatar },
+                })
+                message(payload.type, payload.message)
+                const currentPayload = await getCurrentUser()
+                setUser(currentPayload.data)
+              } catch (err) {
                 const failed = readApiError(err, "上传头像失败")
                 message(failed.type, failed.message)
-              }}
-            >
-              {({ uploading }) => (
-                <Button icon={<CameraOutlined />} loading={uploading}>
-                  {"更换头像"}
-                </Button>
-              )}
-            </ChunkUpload>
-          </Permission>
-        </div>
+              }
+            }}
+            onError={(err) => {
+              const failed = readApiError(err, "上传头像失败")
+              message(failed.type, failed.message)
+            }}
+          >
+            {({ uploading }) => (
+              <Button icon={<CameraOutlined />} loading={uploading}>
+                {"更换头像"}
+              </Button>
+            )}
+          </ChunkUpload>
+        </Permission>
       </div>
     </div>
   )

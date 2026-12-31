@@ -4,13 +4,13 @@ import { MenuType, type Menu } from '@/types/menu'
 const consoleMenu: Menu = {
   id: 'console',
   parent_id: '0',
-  name: '控制台',
+  name: '工作台',
   type: MenuType.Menu,
   path: '/console',
   sort: 0,
 }
 
-/** 本地菜单：控制台（不参与权限）。 */
+/** 本地菜单：工作台（不参与权限）。 */
 export const localMenus: Menu[] = [consoleMenu]
 
 function collectMenuPaths(nodes: Menu[], out: Set<string>) {

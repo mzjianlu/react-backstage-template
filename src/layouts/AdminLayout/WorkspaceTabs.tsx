@@ -1,46 +1,31 @@
-import { CloseOutlined } from '@ant-design/icons'
-import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
-import { accountMenus } from '@/pages/system/settings/menu'
-import { appMenu } from '@/router'
-import { filterMenuByUser, findMenuTrail } from '@/router/menuUtils'
-import { useUserStore } from '@/stores'
+import { AppstoreOutlined, CloseOutlined } from '@ant-design/icons'
+import { useEffect, useRef } from 'react'
+import { Link } from 'react-router'
+import type { WorkspaceTab } from './useWorkspaceTabs'
 
-export default function WorkspaceTabs() {
-  const { pathname } = useLocation()
-  const navigate = useNavigate()
-  const user = useUserStore(state => state.user)
-  const menus = filterMenuByUser(appMenu, user)
-  const [paths, setPaths] = useState([pathname])
+interface WorkspaceTabsProps {
+  tabs: WorkspaceTab[]
+  activeKey?: string
+  onClose: (index: number) => void
+}
+
+export default function WorkspaceTabs({ tabs, activeKey, onClose }: WorkspaceTabsProps) {
   const active = useRef<HTMLDivElement>(null)
-  const [previous, setPrevious] = useState(pathname)
-  if (previous !== pathname) {
-    setPrevious(pathname)
-    if (!paths.includes(pathname)) setPaths([...paths, pathname])
-  }
 
   useEffect(() => {
     active.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [pathname])
-
-  const tabs = paths.flatMap(path => {
-    const page = findMenuTrail(path, menus).at(-1)
-    const tab = accountMenus.find(item => path === '/system/settings/' + item.path)
-    return page ? [{ path, name: tab?.label ?? page.name }] : []
-  })
-
-  function close(path: string, index: number) {
-    if (path === pathname) navigate((tabs[index + 1] ?? tabs[index - 1]).path)
-    setPaths(paths.filter(item => item !== path))
-  }
+  }, [activeKey])
 
   return (
     <nav className="app-tabs" aria-label="已打开页面">
-      {tabs.map(({ path, name }, index) => (
-        <div key={path} ref={path === pathname ? active : null} className="app-tab">
-          <Link to={path} aria-current={path === pathname ? 'page' : undefined}>{name}</Link>
-          {tabs.length > 1 && (
-            <button type="button" aria-label={`关闭${name}标签`} onClick={() => close(path, index)}>
+      {tabs.map(({ key, path, name, pinned }, index) => (
+        <div key={key} ref={key === activeKey ? active : null} className="app-tab">
+          <Link to={path} aria-current={key === activeKey ? 'page' : undefined}>
+            {pinned && <AppstoreOutlined />}
+            {name}
+          </Link>
+          {!pinned && tabs.length > 1 && (
+            <button type="button" aria-label={`关闭${name}标签`} onClick={() => onClose(index)}>
               <CloseOutlined />
             </button>
           )}

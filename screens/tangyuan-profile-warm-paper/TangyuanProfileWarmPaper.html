@@ -1,0 +1,576 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人信息（暖宣纸）- 汤圆</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="04b170ed87be7667===../../design-systems/tangyuan/tailwind.config.js">/** @type {import('tailwindcss').Config} */
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        desk: '#F2F5F3',
+        paper: '#FFFFFF',
+        ink: '#1B2421',
+        'ink-muted': '#66706C',
+        hairline: '#E4E9E6',
+        celadon: '#0E7A62',
+        'celadon-hover': '#0B6350',
+        'celadon-soft': '#E7F3EF',
+        danger: '#D14343',
+        'danger-hover': '#B83535',
+      },
+      fontFamily: {
+        body: ['"PingFang SC"', '"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      fontSize: {
+        'title-lg': ['20px', { lineHeight: '28px', fontWeight: '560', letterSpacing: '-0.015em' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-medium': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'meta-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'mono-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      borderRadius: {
+        paper: '12px',
+        control: '8px',
+      },
+      boxShadow: {
+        paper: '0 1px 2px rgba(16, 24, 20, 0.04), 0 12px 32px rgba(16, 24, 20, 0.06)',
+        nav: '0 1px 2px rgba(16, 24, 20, 0.05)',
+      },
+      spacing: {
+        sidebar: '232px',
+        row: '44px',
+        control: '34px',
+      },
+    },
+  },
+};
+</script>
+  <script>
+    Object.assign(tailwind.config.theme.extend.colors, {
+      desk: '#F4F1EA',
+      paper: '#FFFDF9',
+      ink: '#26211D',
+      'ink-muted': '#6E665E',
+      hairline: '#E8E2D7',
+      celadon: '#9E472A',
+      'celadon-hover': '#843920',
+      'celadon-soft': '#F6EAE4',
+      danger: '#C93B3B',
+      'danger-hover': '#A82E2E',
+    });
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+SC:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    * { box-sizing: border-box; }
+  </style>
+</head>
+<body class="bg-desk text-ink font-body text-body-md antialiased selection:bg-celadon-soft selection:text-celadon">
+  <div class="min-h-screen flex bg-desk">
+    <!-- 左侧可收起/展开导航 -->
+    <aside id="sidebar" data-collapsed="false" class="w-48 shrink-0 bg-desk flex flex-col justify-between py-5 px-3 select-none transition-[width] duration-200">
+      <div class="flex flex-col gap-5 w-full">
+        <!-- 顶部：品牌徽章 + 汤圆 -->
+        <div id="sidebar-brand" class="flex items-center gap-2.5 pb-4 px-1.5 border-b border-hairline w-full">
+          <div class="w-8 h-8 rounded-control bg-celadon shadow-nav flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="w-3 h-3 rounded-full bg-paper"></span>
+          </div>
+          <span data-design-text-token="body-medium" class="sidebar-label font-body text-body-medium font-medium text-ink tracking-tight whitespace-nowrap">汤圆</span>
+        </div>
+
+        <!-- 固定工作台入口 + 菜单分组：系统 -->
+        <nav aria-label="系统导航" class="flex flex-col w-full">
+          <a href="#workbench" data-nav-key="workbench" title="工作台" class="nav-rail-link flex items-center gap-2.5 h-9 px-3 mb-3 rounded-control text-ink-muted hover:text-ink hover:bg-paper/60 font-body text-body-md transition-colors">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="7" height="7" x="3" y="3" rx="1"></rect>
+              <rect width="7" height="7" x="14" y="3" rx="1"></rect>
+              <rect width="7" height="7" x="14" y="14" rx="1"></rect>
+              <rect width="7" height="7" x="3" y="14" rx="1"></rect>
+            </svg>
+            <span data-design-text-token="body-md" class="sidebar-label whitespace-nowrap">工作台</span>
+          </a>
+          <div data-design-text-token="meta-sm" class="sidebar-label px-2.5 mb-2 font-body text-meta-sm text-ink-muted whitespace-nowrap">系统</div>
+          <ul class="flex flex-col gap-1 w-full">
+            <li>
+              <a href="#users" data-nav-key="users" title="用户" class="nav-rail-link flex items-center gap-2.5 h-9 px-3 rounded-control text-ink-muted hover:text-ink hover:bg-paper/60 font-body text-body-md transition-colors">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span data-design-text-token="body-md" class="sidebar-label whitespace-nowrap">用户</span>
+              </a>
+            </li>
+            <li>
+              <a href="#roles" data-nav-key="roles" title="角色" class="nav-rail-link flex items-center gap-2.5 h-9 px-3 rounded-control text-ink-muted hover:text-ink hover:bg-paper/60 font-body text-body-md transition-colors">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
+                  <path d="m9 12 2 2 4-4"></path>
+                </svg>
+                <span data-design-text-token="body-md" class="sidebar-label whitespace-nowrap">角色</span>
+              </a>
+            </li>
+            <li>
+              <a href="#profile" data-nav-key="profile" title="个人信息" aria-current="page" class="nav-rail-link flex items-center gap-2.5 h-9 px-3 rounded-control bg-paper shadow-nav text-celadon font-body text-body-md transition-colors">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span data-design-text-token="body-md" class="sidebar-label whitespace-nowrap">设置</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- 底部：收起 / 展开按钮 -->
+      <button id="sidebar-toggle" type="button" aria-expanded="true" aria-label="收起导航" title="收起导航" class="flex items-center gap-2.5 h-9 px-3 rounded-control text-ink-muted hover:text-ink hover:bg-paper/60 font-body text-meta-sm transition-colors w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon">
+        <svg id="sidebar-toggle-icon" class="w-4 h-4 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+          <path d="M9 3v18"></path>
+          <path d="m16 15-3-3 3-3"></path>
+        </svg>
+        <span data-design-text-token="meta-sm" class="sidebar-label whitespace-nowrap">收起</span>
+      </button>
+    </aside>
+
+    <!-- 右侧主区：顶部 Header + 标签栏 + 个人信息主体卡 -->
+    <main class="flex-1 p-4 pl-2 flex flex-col gap-2.5 min-w-0">
+      <!-- 顶部 Header -->
+      <header class="bg-paper rounded-paper shadow-paper px-5 h-12 flex items-center justify-between gap-4 shrink-0">
+        <span id="header-title" data-design-text-token="body-medium" class="font-body text-body-medium text-ink">个人信息</span>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" aria-label="消息通知" class="relative inline-flex items-center justify-center w-8 h-8 rounded-control text-ink-muted hover:text-ink hover:bg-desk/70 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+            </svg>
+            <span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-celadon" aria-hidden="true"></span>
+          </button>
+          <button type="button" aria-label="使用说明" class="inline-flex items-center justify-center w-8 h-8 rounded-control text-ink-muted hover:text-ink hover:bg-desk/70 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <path d="M12 17h.01"></path>
+            </svg>
+          </button>
+          <span class="w-px h-4 bg-hairline mx-1.5 shrink-0" aria-hidden="true"></span>
+          <div class="inline-flex items-center gap-2 pl-1">
+            <div class="w-7 h-7 rounded-full bg-celadon-soft text-celadon flex items-center justify-center shrink-0">
+              <span data-design-text-token="meta-sm" class="font-body text-meta-sm font-medium">林</span>
+            </div>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-ink">林晓</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Header 下方的多标签页栏 -->
+      <div id="workspace-tablist" role="tablist" aria-label="已打开页面" class="flex items-center gap-1.5 overflow-x-auto min-w-0">
+        <!-- 固定第一个：工作台（不可关闭） -->
+        <div role="presentation" data-tab-wrap="workbench" data-tab-pinned="true" class="group inline-flex items-center rounded-control bg-paper/55 hover:bg-paper/85 border border-hairline transition-colors shrink-0">
+          <button id="tab-workbench" type="button" role="tab" aria-selected="false" aria-controls="panel-workbench" data-tab-key="workbench" class="inline-flex items-center gap-2 h-8 px-3 text-ink-muted hover:text-ink font-body text-meta-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon rounded-control">
+            <svg class="w-3.5 h-3.5 text-ink-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="7" height="7" x="3" y="3" rx="1"></rect>
+              <rect width="7" height="7" x="14" y="3" rx="1"></rect>
+              <rect width="7" height="7" x="14" y="14" rx="1"></rect>
+              <rect width="7" height="7" x="3" y="14" rx="1"></rect>
+            </svg>
+            <span data-design-text-token="meta-sm">工作台</span>
+          </button>
+        </div>
+
+        <div role="presentation" data-tab-wrap="users" class="group inline-flex items-center rounded-control bg-paper/55 hover:bg-paper/85 border border-hairline transition-colors shrink-0">
+          <button id="tab-users" type="button" role="tab" aria-selected="false" aria-controls="panel-users" data-tab-key="users" class="inline-flex items-center gap-2 h-8 pl-3 pr-1 text-ink-muted hover:text-ink font-body text-meta-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon rounded-l-control">
+            <span class="w-1.5 h-1.5 rounded-full bg-ink-muted/40 shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="meta-sm">用户</span>
+          </button>
+          <button type="button" data-tab-close="users" aria-label="关闭 用户 标签" class="inline-flex items-center justify-center w-6 h-8 pr-1 text-ink-muted hover:text-ink opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity rounded-r-control focus:outline-none">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div role="presentation" data-tab-wrap="roles" class="group inline-flex items-center rounded-control bg-paper/55 hover:bg-paper/85 border border-hairline transition-colors shrink-0">
+          <button id="tab-roles" type="button" role="tab" aria-selected="false" aria-controls="panel-roles" data-tab-key="roles" class="inline-flex items-center gap-2 h-8 pl-3 pr-1 text-ink-muted hover:text-ink font-body text-meta-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon rounded-l-control">
+            <span class="w-1.5 h-1.5 rounded-full bg-ink-muted/40 shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="meta-sm">角色</span>
+          </button>
+          <button type="button" data-tab-close="roles" aria-label="关闭 角色 标签" class="inline-flex items-center justify-center w-6 h-8 pr-1 text-ink-muted hover:text-ink opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity rounded-r-control focus:outline-none">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div role="presentation" data-tab-wrap="profile" class="group inline-flex items-center rounded-control bg-paper shadow-nav border border-celadon/40 transition-colors shrink-0">
+          <button id="tab-profile" type="button" role="tab" aria-selected="true" aria-controls="panel-profile" data-tab-key="profile" class="inline-flex items-center gap-2 h-8 pl-3 pr-1 text-celadon font-body text-meta-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon rounded-l-control">
+            <span class="w-1.5 h-1.5 rounded-full bg-celadon shrink-0" aria-hidden="true"></span>
+            <span data-design-text-token="meta-sm">基本信息</span>
+          </button>
+          <button type="button" data-tab-close="profile" aria-label="关闭 基本信息 标签" class="inline-flex items-center justify-center w-6 h-8 pr-1 text-ink-muted hover:text-ink opacity-100 transition-opacity rounded-r-control focus:outline-none">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 工作台面板（固定首页：搜索、最近使用、最近搜索） -->
+      <div id="panel-workbench" role="tabpanel" aria-labelledby="tab-workbench" hidden class="flex flex-col gap-3 min-w-0">
+        <section aria-label="全局搜索" class="bg-paper rounded-paper shadow-paper p-6">
+          <div class="relative max-w-2xl">
+            <svg class="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input id="workbench-search-input" type="text" aria-label="搜索功能、用户、角色或设置" placeholder="搜索功能、用户、角色或设置…" class="w-full h-10 pl-10 pr-4 rounded-control bg-desk/50 border border-hairline font-body text-body-md text-ink placeholder:text-ink-muted focus:bg-paper focus:outline-none focus:border-celadon transition-colors">
+          </div>
+        </section>
+
+        <div class="grid grid-cols-2 gap-3">
+          <section aria-label="最近使用" class="bg-paper rounded-paper shadow-paper p-6 flex flex-col gap-3">
+            <h2 class="font-body text-body-medium text-ink">最近使用</h2>
+            <div class="flex flex-col gap-1.5">
+              <button type="button" data-quick-tab="profile" class="flex items-center justify-between px-3 py-2.5 rounded-control hover:bg-desk/60 transition-colors text-left">
+                <span class="font-body text-body-md text-ink">个人信息 · 基本信息</span>
+                <span class="font-mono text-meta-sm text-ink-muted tabular-nums">刚刚</span>
+              </button>
+              <button type="button" data-quick-tab="users" class="flex items-center justify-between px-3 py-2.5 rounded-control hover:bg-desk/60 transition-colors text-left">
+                <span class="font-body text-body-md text-ink">用户</span>
+                <span class="font-mono text-meta-sm text-ink-muted tabular-nums">12 分钟前</span>
+              </button>
+              <button type="button" data-quick-tab="roles" class="flex items-center justify-between px-3 py-2.5 rounded-control hover:bg-desk/60 transition-colors text-left">
+                <span class="font-body text-body-md text-ink">角色</span>
+                <span class="font-mono text-meta-sm text-ink-muted tabular-nums">1 小时前</span>
+              </button>
+            </div>
+          </section>
+
+          <section aria-label="最近搜索" class="bg-paper rounded-paper shadow-paper p-6 flex flex-col gap-3">
+            <h2 class="font-body text-body-medium text-ink">最近搜索</h2>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="workbench-recent-query h-8 px-3 rounded-control bg-desk/60 hover:bg-celadon-soft hover:text-celadon border border-hairline font-body text-meta-sm text-ink transition-colors">陈清禾</button>
+              <button type="button" class="workbench-recent-query h-8 px-3 rounded-control bg-desk/60 hover:bg-celadon-soft hover:text-celadon border border-hairline font-body text-meta-sm text-ink transition-colors">系统运维</button>
+              <button type="button" class="workbench-recent-query h-8 px-3 rounded-control bg-desk/60 hover:bg-celadon-soft hover:text-celadon border border-hairline font-mono text-meta-sm text-ink tabular-nums transition-colors">13810429581</button>
+              <button type="button" class="workbench-recent-query h-8 px-3 rounded-control bg-desk/60 hover:bg-celadon-soft hover:text-celadon border border-hairline font-body text-meta-sm text-ink transition-colors">安全审计员</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- 个人信息面板（默认激活） -->
+      <div id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" class="flex flex-col gap-3 min-w-0 flex-1">
+        <section aria-label="个人信息设置" class="bg-paper rounded-paper shadow-paper overflow-hidden flex flex-1 min-h-[540px]">
+          <nav aria-label="设置分类" class="w-44 shrink-0 border-r border-hairline bg-desk/35 p-3 flex flex-col gap-1">
+            <button type="button" data-settings-nav="basic" aria-current="true" class="settings-sub-link w-full h-9 px-3 rounded-control flex items-center gap-2.5 bg-celadon-soft text-celadon font-body text-body-medium transition-colors text-left">
+              <span class="w-1.5 h-1.5 rounded-full bg-celadon shrink-0" aria-hidden="true"></span>
+              <span>基本信息</span>
+            </button>
+            <button type="button" data-settings-nav="security" class="settings-sub-link w-full h-9 px-3 rounded-control flex items-center gap-2.5 text-ink-muted hover:text-ink hover:bg-paper/70 font-body text-body-md transition-colors text-left">
+              <span class="w-1.5 h-1.5 rounded-full bg-transparent shrink-0" aria-hidden="true"></span>
+              <span>安全设置</span>
+            </button>
+            <button type="button" data-settings-nav="theme" class="settings-sub-link w-full h-9 px-3 rounded-control flex items-center gap-2.5 text-ink-muted hover:text-ink hover:bg-paper/70 font-body text-body-md transition-colors text-left">
+              <span class="w-1.5 h-1.5 rounded-full bg-transparent shrink-0" aria-hidden="true"></span>
+              <span>主题</span>
+            </button>
+          </nav>
+
+          <div class="flex-1 p-8 min-w-0">
+            <div id="settings-sub-basic" class="flex items-start gap-14 max-w-2xl">
+              <div class="flex-1 flex flex-col gap-5 min-w-0">
+                <div>
+                  <label for="profile-nickname" class="block font-body text-meta-sm text-ink-muted mb-1.5">昵称</label>
+                  <div class="relative">
+                    <input id="profile-nickname" type="text" value="林晓" class="w-full h-control pl-3 pr-8 rounded-control bg-paper border border-hairline font-body text-body-md text-ink focus:outline-none focus:border-celadon transition-colors">
+                    <button type="button" aria-label="清空昵称" onclick="document.getElementById(&#39;profile-nickname&#39;).value=&#39;&#39;" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink transition-colors">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="m15 9-6 6"></path><path d="m9 9 6 6"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="profile-phone" class="block font-body text-meta-sm text-ink-muted mb-1.5">联系电话</label>
+                  <input id="profile-phone" type="text" value="13810429581" class="w-full h-control px-3 rounded-control bg-paper border border-hairline font-mono text-mono-sm text-ink tabular-nums focus:outline-none focus:border-celadon transition-colors">
+                </div>
+
+                <div>
+                  <label for="profile-email" class="block font-body text-meta-sm text-ink-muted mb-1.5">邮箱</label>
+                  <input id="profile-email" type="email" value="linxiao@tangyuan.im" class="w-full h-control px-3 rounded-control bg-paper border border-hairline font-mono text-mono-sm text-ink focus:outline-none focus:border-celadon transition-colors">
+                </div>
+
+                <div class="pt-1">
+                  <button type="button" class="inline-flex items-center justify-center h-control px-4 rounded-control bg-celadon hover:bg-celadon-hover text-paper font-body text-body-medium transition-colors">
+                    更新基本信息
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center gap-3.5 shrink-0">
+                <span class="font-body text-meta-sm text-ink-muted self-start">头像</span>
+                <div class="w-28 h-28 rounded-full bg-celadon-soft text-celadon flex items-center justify-center">
+                  <span class="font-body text-3xl font-medium">林</span>
+                </div>
+                <button type="button" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-control bg-paper border border-hairline hover:bg-desk font-body text-meta-sm text-ink transition-colors">
+                  <svg class="w-3.5 h-3.5 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                    <circle cx="12" cy="13" r="3"></circle>
+                  </svg>
+                  <span>更换头像</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="settings-sub-security" hidden class="flex flex-col gap-4 max-w-xl">
+              <div class="flex items-center justify-between pb-4 border-b border-hairline">
+                <div>
+                  <div class="font-body text-body-medium text-ink">登录二次验证</div>
+                  <div class="font-body text-meta-sm text-ink-muted mt-0.5">管理员账号登录时要求动态口令校验</div>
+                </div>
+                <span class="font-mono text-meta-sm text-celadon">已开启</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-body text-body-medium text-ink">操作日志保留周期</div>
+                  <div class="font-body text-meta-sm text-ink-muted mt-0.5">系统审计记录自动归档天数</div>
+                </div>
+                <span class="font-mono text-meta-sm text-ink tabular-nums">180 天</span>
+              </div>
+            </div>
+
+            <div id="settings-sub-theme" hidden class="flex flex-col gap-3 max-w-xl">
+              <div class="font-body text-body-medium text-ink">界面主题</div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-control border border-celadon bg-celadon-soft/60">
+                  <div class="font-body text-body-medium text-celadon">暖宣纸（浅色）</div>
+                  <div class="font-body text-meta-sm text-ink-muted mt-0.5">米白宣纸与赭石主色</div>
+                </div>
+                <div class="p-3.5 rounded-control border border-hairline bg-paper">
+                  <div class="font-body text-body-medium text-ink">墨玉（深色）</div>
+                  <div class="font-body text-meta-sm text-ink-muted mt-0.5">深墨底色与青瓷主色</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 用户与角色占位面板（供标签切换演示） -->
+      <div id="panel-users" role="tabpanel" aria-labelledby="tab-users" hidden class="flex flex-col gap-3 min-w-0">
+        <section class="bg-paper rounded-paper shadow-paper px-6 py-4 flex items-center justify-between">
+          <h1 data-design-text-token="title-lg" class="font-body text-title-lg text-ink">用户</h1>
+          <span class="font-body text-meta-sm text-ink-muted">共 86 人</span>
+        </section>
+      </div>
+
+      <div id="panel-roles" role="tabpanel" aria-labelledby="tab-roles" hidden class="flex flex-col gap-3 min-w-0">
+        <section class="bg-paper rounded-paper shadow-paper px-6 py-4 flex items-center justify-between">
+          <h1 data-design-text-token="title-lg" class="font-body text-title-lg text-ink">角色</h1>
+          <span class="font-body text-meta-sm text-ink-muted">超级管理员 · 系统运维 · 安全审计员</span>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const tabKeys = ['workbench', 'users', 'roles', 'profile'];
+    const tabTitles = { workbench: '工作台', users: '用户', roles: '角色', profile: '个人信息' };
+    let activeTab = 'profile';
+
+    function activateTab(key) {
+      const wrap = document.querySelector(`[data-tab-wrap="${key}"]`);
+      if (wrap && wrap.hidden) {
+        wrap.hidden = false;
+      }
+      activeTab = key;
+
+      const headerTitle = document.getElementById('header-title');
+      if (headerTitle && tabTitles[key]) {
+        headerTitle.textContent = tabTitles[key];
+      }
+
+      tabKeys.forEach((k) => {
+        const isCurrent = k === key;
+        const tabWrap = document.querySelector(`[data-tab-wrap="${k}"]`);
+        const tabBtn = document.querySelector(`[data-tab-key="${k}"]`);
+        const isPinned = tabWrap && tabWrap.dataset.tabPinned === 'true';
+        const dot = !isPinned && tabBtn ? tabBtn.querySelector('span:first-child') : null;
+        const icon = isPinned && tabBtn ? tabBtn.querySelector('svg') : null;
+        const panel = document.getElementById(`panel-${k}`);
+        const navLink = document.querySelector(`[data-nav-key="${k}"]`);
+
+        if (tabWrap && tabBtn) {
+          const closeBtn = tabWrap.querySelector('[data-tab-close]');
+          tabBtn.setAttribute('aria-selected', String(isCurrent));
+          const btnPadding = isPinned ? 'px-3 rounded-control' : 'pl-3 pr-1 rounded-l-control';
+          if (isCurrent) {
+            tabWrap.className = 'group inline-flex items-center rounded-control bg-paper shadow-nav border border-celadon/40 transition-colors shrink-0';
+            tabBtn.className = `inline-flex items-center gap-2 h-8 ${btnPadding} text-celadon font-body text-meta-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon`;
+            if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-celadon shrink-0';
+            if (icon) icon.setAttribute('class', 'w-3.5 h-3.5 text-celadon shrink-0');
+            if (closeBtn) closeBtn.className = 'inline-flex items-center justify-center w-6 h-8 pr-1 text-ink-muted hover:text-ink opacity-100 transition-opacity rounded-r-control focus:outline-none';
+          } else {
+            tabWrap.className = 'group inline-flex items-center rounded-control bg-paper/55 hover:bg-paper/85 border border-hairline transition-colors shrink-0';
+            tabBtn.className = `inline-flex items-center gap-2 h-8 ${btnPadding} text-ink-muted hover:text-ink font-body text-meta-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-celadon`;
+            if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-ink-muted/40 shrink-0';
+            if (icon) icon.setAttribute('class', 'w-3.5 h-3.5 text-ink-muted shrink-0');
+            if (closeBtn) closeBtn.className = 'inline-flex items-center justify-center w-6 h-8 pr-1 text-ink-muted hover:text-ink opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity rounded-r-control focus:outline-none';
+          }
+        }
+
+        if (panel) {
+          panel.hidden = !isCurrent;
+        }
+
+        if (navLink) {
+          if (isCurrent) {
+            navLink.setAttribute('aria-current', 'page');
+            navLink.classList.add('bg-paper', 'shadow-nav', 'text-celadon');
+            navLink.classList.remove('text-ink-muted', 'hover:text-ink', 'hover:bg-paper/60');
+          } else {
+            navLink.removeAttribute('aria-current');
+            navLink.classList.remove('bg-paper', 'shadow-nav', 'text-celadon');
+            navLink.classList.add('text-ink-muted', 'hover:text-ink', 'hover:bg-paper/60');
+          }
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-tab-key]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activateTab(btn.dataset.tabKey);
+      });
+    });
+
+    document.querySelectorAll('[data-quick-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activateTab(btn.dataset.quickTab);
+      });
+    });
+
+    const workbenchSearchInput = document.getElementById('workbench-search-input');
+    document.querySelectorAll('.workbench-recent-query').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (workbenchSearchInput) {
+          workbenchSearchInput.value = chip.textContent.trim();
+          workbenchSearchInput.focus();
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-tab-close]').forEach((closeBtn) => {
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const key = closeBtn.dataset.tabClose;
+        const visibleWraps = tabKeys.filter((k) => {
+          const el = document.querySelector(`[data-tab-wrap="${k}"]`);
+          return el && !el.hidden;
+        });
+        if (visibleWraps.length <= 1) return;
+
+        const targetWrap = document.querySelector(`[data-tab-wrap="${key}"]`);
+        if (targetWrap) targetWrap.hidden = true;
+
+        if (activeTab === key) {
+          const idx = visibleWraps.indexOf(key);
+          const fallback = visibleWraps[idx + 1] || visibleWraps[idx - 1];
+          if (fallback) activateTab(fallback);
+        }
+      });
+    });
+
+    document.querySelectorAll('.nav-rail-link').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        activateTab(link.dataset.navKey);
+      });
+    });
+
+    const settingsSubKeys = ['basic', 'security', 'theme'];
+    function activateSettingsSub(key) {
+      settingsSubKeys.forEach((k) => {
+        const isCurrent = k === key;
+        const btn = document.querySelector(`[data-settings-nav="${k}"]`);
+        const panel = document.getElementById(`settings-sub-${k}`);
+        if (btn) {
+          const dot = btn.querySelector('span:first-child');
+          if (isCurrent) {
+            btn.setAttribute('aria-current', 'true');
+            btn.className = 'settings-sub-link w-full h-9 px-3 rounded-control flex items-center gap-2.5 bg-celadon-soft text-celadon font-body text-body-medium transition-colors text-left';
+            if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-celadon shrink-0';
+          } else {
+            btn.removeAttribute('aria-current');
+            btn.className = 'settings-sub-link w-full h-9 px-3 rounded-control flex items-center gap-2.5 text-ink-muted hover:text-ink hover:bg-paper/70 font-body text-body-md transition-colors text-left';
+            if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-transparent shrink-0';
+          }
+        }
+        if (panel) {
+          panel.hidden = !isCurrent;
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-settings-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activateSettingsSub(btn.dataset.settingsNav);
+      });
+    });
+
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBrand = document.getElementById('sidebar-brand');
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    const sidebarToggleIcon = document.getElementById('sidebar-toggle-icon');
+    const sidebarLabels = document.querySelectorAll('.sidebar-label');
+
+    function setSidebarCollapsed(collapsed) {
+      sidebar.dataset.collapsed = String(collapsed);
+      sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+      sidebarToggle.setAttribute('aria-label', collapsed ? '展开导航' : '收起导航');
+      sidebarToggle.setAttribute('title', collapsed ? '展开导航' : '收起导航');
+
+      if (collapsed) {
+        sidebar.classList.replace('w-48', 'w-16');
+        sidebar.classList.replace('px-3', 'px-2');
+        sidebarBrand.classList.add('justify-center', 'px-0');
+        sidebarBrand.classList.remove('px-1.5');
+        sidebarToggle.classList.add('justify-center', 'px-0');
+        sidebarToggle.classList.remove('px-3');
+        sidebarToggleIcon.classList.add('rotate-180');
+        sidebarLabels.forEach((el) => { el.hidden = true; });
+        document.querySelectorAll('.nav-rail-link').forEach((link) => {
+          link.classList.add('justify-center', 'px-0');
+          link.classList.remove('px-3');
+        });
+      } else {
+        sidebar.classList.replace('w-16', 'w-48');
+        sidebar.classList.replace('px-2', 'px-3');
+        sidebarBrand.classList.remove('justify-center', 'px-0');
+        sidebarBrand.classList.add('px-1.5');
+        sidebarToggle.classList.remove('justify-center', 'px-0');
+        sidebarToggle.classList.add('px-3');
+        sidebarToggleIcon.classList.remove('rotate-180');
+        sidebarLabels.forEach((el) => { el.hidden = false; });
+        document.querySelectorAll('.nav-rail-link').forEach((link) => {
+          link.classList.remove('justify-center', 'px-0');
+          link.classList.add('px-3');
+        });
+      }
+    }
+
+    sidebarToggle.addEventListener('click', () => {
+      setSidebarCollapsed(sidebar.dataset.collapsed !== 'true');
+    });
+  </script>
+
+
+</body></html>
