@@ -1,7 +1,7 @@
 import { theme } from 'antd'
-import { tangyuanInfo } from './tangyuanInfo'
+import { templateInfo } from './templateInfo'
 import type { ThemeDefinition } from './types'
-import stylesheet from './tangyuan.css?inline'
+import stylesheet from './template.css?inline'
 
 const palette = {
   light: {
@@ -16,8 +16,8 @@ const palette = {
   },
 }
 
-export const tangyuanTheme: ThemeDefinition = {
-  ...tangyuanInfo,
+export const templateTheme: ThemeDefinition = {
+  ...templateInfo,
   stylesheet,
   accent: mode => palette[mode].primary,
   antdTheme(mode, accent = palette[mode].primary) {

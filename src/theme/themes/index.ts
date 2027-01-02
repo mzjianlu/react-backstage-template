@@ -1,9 +1,9 @@
-import { tangyuanInfo } from './tangyuanInfo'
+import { templateInfo } from './templateInfo'
 import type { ThemeModule } from './types'
 
-export const builtinThemeId = tangyuanInfo.id
+export const builtinThemeId = templateInfo.id
 export type { DecorationProps, DecorationSlotName, ThemeDefinition, ThemeMode, ThemeModule } from './types'
 
 export const builtinThemes: ThemeModule[] = [
-  { ...tangyuanInfo, load: async () => (await import('./tangyuan')).tangyuanTheme },
+  { ...templateInfo, load: async () => (await import('./template')).templateTheme },
 ]

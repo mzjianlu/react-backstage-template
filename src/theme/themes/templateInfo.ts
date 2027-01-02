@@ -1,6 +1,6 @@
-export const tangyuanInfo = {
-  id: 'tangyuan',
-  name: '汤圆',
+export const templateInfo = {
+  id: 'template',
+  name: '模板',
   description: '暖宣纸与墨玉，窄轨导航与双卡布局。',
   version: '1.0.0',
   preview: 'data:image/svg+xml,' + encodeURIComponent(

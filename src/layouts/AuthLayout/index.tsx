@@ -22,7 +22,7 @@ export default function AuthScreen({
         className="flex h-12 items-center px-4 text-base font-medium"
         style={{ color: token.colorPrimary }}
       >
-        后台模板
+        模板
       </header>
       <main className="flex flex-1 items-center justify-center gap-16 px-4 pb-10 sm:px-10">
         {aside ? <section className="hidden min-[961px]:block">{aside}</section> : null}

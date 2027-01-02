@@ -1,17 +1,22 @@
+import { useState } from 'react'
 import { PageTable } from '@/components/PageTable'
 import { getOperationLogPage } from '@/services/operationLog'
 import type { OperationLog, OperationLogPageQuery } from '@/types/operationLog'
 import { operationLogColumns } from './columns'
+import { OperationLogFilters } from './components/OperationLogFilters'
 
 export default function OperationLogPage() {
+  const [input, setInput] = useState<OperationLogPageQuery>()
+
   return (
-    <div className="app-list app-stack flex h-full min-h-0 flex-col overflow-hidden">
-      <PageTable<OperationLog, OperationLogPageQuery>
-        rowKey="id"
-        columns={operationLogColumns}
-        request={getOperationLogPage}
-        title="操作日志"
-      />
-    </div>
+    <PageTable<OperationLog, OperationLogPageQuery>
+      rowKey="id"
+      columns={operationLogColumns}
+      request={getOperationLogPage}
+      renderFilters={(tools) => (
+        <OperationLogFilters tools={tools} input={input} onSearch={setInput} />
+      )}
+      input={input}
+    />
   )
 }

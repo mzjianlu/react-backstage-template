@@ -7,7 +7,7 @@ export function registerTheme(theme: ThemeModule) {
   modules.set(theme.id, theme)
 }
 
-/** 汤圆主题保留在注册表中，供失败时回退。 */
+/** 内置模板主题保留在注册表中，供失败时回退。 */
 export function unregisterTheme(id: string) {
   if (id === defaultPreference.themeId) return false
   return modules.delete(id)

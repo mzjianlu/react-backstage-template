@@ -51,7 +51,9 @@ export function RoleBatchDelete({ ids, onDeleted }: { ids: string[]; onDeleted: 
   return (
     <Permission code="role:delete">
       <Button
+        type="link"
         danger
+        className="h-auto p-0"
         onClick={() => {
           modal.confirm({
             title: "批量删除",

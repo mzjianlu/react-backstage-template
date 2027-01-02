@@ -51,7 +51,9 @@ export function UserBatchDelete({ ids, onDeleted }: { ids: string[]; onDeleted: 
   return (
     <Permission code="user:delete">
       <Button
+        type="link"
         danger
+        className="h-auto p-0"
         onClick={() => {
           modal.confirm({
             title: "批量删除",

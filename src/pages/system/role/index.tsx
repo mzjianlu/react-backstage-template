@@ -1,8 +1,7 @@
-import { Input, Select } from 'antd'
 import { useMemo, useState } from 'react'
 import { PageTable } from '@/components/PageTable'
-import { SearchField, SearchForm } from '@/components/SearchForm'
-import { Founder, Status, statusOptions } from '@/constants/enums'
+import { RoleFilters } from './components/RoleFilters'
+import { Founder, Status } from '@/constants/enums'
 import { useMessage } from '@/hooks/useMessage'
 import { disableRole, enableRole, getRolePage } from '@/services/role'
 import { readApiError } from '@/types/http'
@@ -34,41 +33,30 @@ export default function RolePage() {
   )
 
   return (
-    <div className="app-list app-stack flex h-full min-h-0 flex-col overflow-hidden">
-      <SearchForm<RolePageQuery> onSearch={setInput}>
-        <SearchField name="name" label="角色名称">
-          <Input placeholder="请输入" allowClear />
-        </SearchField>
-        <SearchField name="code" label="角色编码">
-          <Input placeholder="请输入" allowClear />
-        </SearchField>
-        <SearchField name="status" label="状态">
-          <Select placeholder="请选择" allowClear options={statusOptions} />
-        </SearchField>
-      </SearchForm>
-      <PageTable<Role, RolePageQuery>
-        rowKey="id"
-        columns={columns}
-        request={getRolePage}
-        title={"角色列表"}
-        input={input}
-        refresh={refresh}
-        rowSelection={{
-          getCheckboxProps: (record) => ({
-            disabled: record.builtin === Founder.Yes,
-          }),
-        }}
-        batchActions={({ selectedRowKeys, onCleanSelected }) => (
-          <RoleBatchDelete
-            ids={selectedRowKeys.map(String)}
-            onDeleted={() => {
-              onCleanSelected()
-              reload()
-            }}
-          />
-        )}
-        actions={<RoleCreateAction onCreated={reload} />}
-      />
-    </div>
+    <PageTable<Role, RolePageQuery>
+      rowKey="id"
+      columns={columns}
+      request={getRolePage}
+      renderFilters={(tools) => (
+        <RoleFilters tools={tools} input={input} onSearch={setInput} />
+      )}
+      input={input}
+      refresh={refresh}
+      rowSelection={{
+        getCheckboxProps: (record) => ({
+          disabled: record.builtin === Founder.Yes,
+        }),
+      }}
+      batchActions={({ selectedRowKeys, onCleanSelected }) => (
+        <RoleBatchDelete
+          ids={selectedRowKeys.map(String)}
+          onDeleted={() => {
+            onCleanSelected()
+            reload()
+          }}
+        />
+      )}
+      actions={<RoleCreateAction onCreated={reload} />}
+    />
   )
 }

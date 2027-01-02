@@ -1,5 +1,5 @@
 import { ReloadOutlined, SettingOutlined } from '@ant-design/icons'
-import { Alert, Button, Card, Checkbox, Dropdown, Space, Table, Tooltip, theme as antdTheme } from 'antd'
+import { Alert, Button, Card, Checkbox, Dropdown, Space, Table, Tooltip } from 'antd'
 import type { TableColumnsType, TableProps } from 'antd'
 import type { Key, ReactNode } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -54,7 +54,6 @@ export default function PageTable<T extends object, Q = unknown>(props: PageTabl
   } = props
   const paged = pagination !== false
   const message = useMessage()
-  const { token } = antdTheme.useToken()
   const [current, setCurrent] = useState(1)
   const [size, setSize] = useState(defaultSize)
   const [total, setTotal] = useState(0)
@@ -224,12 +223,6 @@ export default function PageTable<T extends object, Q = unknown>(props: PageTabl
 
   const tools = (
     <Space size={8} wrap>
-      {renderFilters && showSelectionBar && (
-        <Button type="text" onClick={onCleanSelected} aria-label="取消选择">
-          已选 {selectedRowKeys.length} 项 · 取消选择
-        </Button>
-      )}
-      {renderFilters && batchActionNodes}
       {actions}
       <Tooltip title={"刷新"}>
         <Button type="text" aria-label="刷新" icon={<ReloadOutlined />} onClick={() => setReloadKey((key) => key + 1)} />
@@ -243,7 +236,7 @@ export default function PageTable<T extends object, Q = unknown>(props: PageTabl
   )
 
   return (
-    <div className={`app-list app-stack flex h-full min-h-0 flex-1 flex-col overflow-hidden${!renderFilters && batchActionNodes != null ? ' pb-14' : ''}`}>
+    <div className="app-list app-stack flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <Card
         className="flex h-full min-h-0 flex-1 flex-col overflow-hidden"
         classNames={{ body: 'flex min-h-0 flex-1 flex-col overflow-hidden p-0' }}
@@ -257,8 +250,8 @@ export default function PageTable<T extends object, Q = unknown>(props: PageTabl
             {tools}
           </div>
         )}
-        {!renderFilters && showSelectionBar ? (
-          <div className="shrink-0" style={{ paddingInline: 'var(--app-gap, 16px)', paddingTop: 'var(--app-gap, 16px)' }}>
+        {showSelectionBar ? (
+          <div className="app-selection-bar shrink-0">
             <Alert
               type="info"
               showIcon
@@ -267,7 +260,12 @@ export default function PageTable<T extends object, Q = unknown>(props: PageTabl
                   {"已选择"} <a>{selectedRowKeys.length}</a> {"项"}
                 </>
               }
-              action={<a onClick={onCleanSelected}>{"取消选择"}</a>}
+              action={
+                <Space size={12}>
+                  <a onClick={onCleanSelected}>{"取消选择"}</a>
+                  {batchActionNodes}
+                </Space>
+              }
             />
           </div>
         ) : null}
@@ -318,23 +316,6 @@ export default function PageTable<T extends object, Q = unknown>(props: PageTabl
           />
         </div>
       </Card>
-      {!renderFilters && batchActionNodes != null ? (
-        <div
-          className="fixed right-0 bottom-0 z-[99] flex h-14 items-center justify-between"
-          style={{
-            left: 'var(--rail-width)',
-            paddingInline: 'var(--app-gap, 16px)',
-            background: token.colorBgElevated,
-            borderTop: `1px solid ${token.colorBorderSecondary}`,
-          }}
-        >
-          <div>
-            {"已选择"} <a className="font-semibold">{selectedRowKeys.length}</a>{' '}
-            {"项"}
-          </div>
-          <Space size={8}>{batchActionNodes}</Space>
-        </div>
-      ) : null}
     </div>
   )
 }

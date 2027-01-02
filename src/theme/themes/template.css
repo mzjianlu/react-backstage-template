@@ -169,6 +169,21 @@
   background: color-mix(in srgb, var(--ant-color-bg-layout) 35%, var(--ty-paper));
   color: var(--ty-muted);
 }
+.app-selection-bar {
+  padding: 6px 20px;
+}
+.app-selection-bar .ant-alert {
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.app-selection-bar .ant-alert-actions,
+.app-selection-bar .ant-space {
+  display: inline-flex;
+  align-items: center;
+}
 .app-compact-filters .ant-form > :is(.ant-input-affix-wrapper, .ant-select) {
   width: 128px;
   min-height: 28px;
@@ -181,7 +196,7 @@
 .app-compact-filters .ant-form :is(.ant-input-suffix, .ant-btn-text) { color: var(--ty-muted); }
 .app-compact-filters .ant-form .ant-btn { height: 28px; font-size: 13px; }
 @container (max-width: 600px) {
-  .app-compact-filters > div, .app-compact-filters .ant-form { padding-inline: 10px; }
+  .app-compact-filters > div, .app-compact-filters .ant-form, .app-selection-bar { padding-inline: 10px; }
   .app-compact-filters .ant-form > .anticon { display: none; }
   .app-compact-filters .ant-form > :is(.ant-input-affix-wrapper, .ant-select) {
     flex: 1 1 42%;

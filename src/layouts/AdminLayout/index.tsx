@@ -83,7 +83,7 @@ export default function AppLayout() {
             style={{ borderColor: surface.borderColor, color: surface.color }}
           >
             <span className="app-brand-mark" aria-hidden="true" />
-            {!collapsed && <span className="truncate">汤圆</span>}
+            {!collapsed && <span className="truncate">模板</span>}
           </div>
           <div className="min-h-0 flex-1 overflow-auto">
             <SideMenu collapsed={collapsed} tabPaths={workspace.paths} />

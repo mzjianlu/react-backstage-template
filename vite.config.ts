@@ -9,7 +9,7 @@ import { defineConfig, type Plugin } from 'vite'
 const root = fileURLToPath(new URL('.', import.meta.url))
 
 const mockApi: Plugin = {
-  name: 'tangyuan-local-mock',
+  name: 'template-local-mock',
   apply: (_, env) => env.command === 'serve' && env.mode === 'mock' && !env.isPreview,
   config: () => ({
     define: {
