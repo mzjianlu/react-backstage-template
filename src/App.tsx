@@ -3,6 +3,7 @@ import { RouterProvider } from 'react-router'
 import { StyleProvider } from '@ant-design/cssinjs'
 import { App as AntdApp, ConfigProvider, Spin } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
+import { VersionNotice } from '@/components/VersionNotice'
 import { DecorationSlot, ThemeProvider, useTheme } from './theme'
 import { applyDocumentTheme, useThemeStore } from '@/stores'
 import { router } from './router'
@@ -56,6 +57,7 @@ function ThemedShell() {
               <RouterProvider router={router} />
             </Suspense>
           </div>
+          <VersionNotice />
         </div>
       </AntdApp>
     </ConfigProvider>

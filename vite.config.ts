@@ -1,12 +1,21 @@
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import babel from '@rolldown/plugin-babel'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { arrayBuffer } from 'node:stream/consumers'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
+
+function readBuildHash() {
+  try {
+    return readFileSync(path.resolve(root, 'scripts/.build-hash'), 'utf8').trim()
+  } catch {
+    return ''
+  }
+}
 
 const mockApi: Plugin = {
   name: 'template-local-mock',
@@ -40,6 +49,9 @@ const mockApi: Plugin = {
 }
 
 export default defineConfig({
+  define: {
+    __APP_BUILD_HASH__: JSON.stringify(readBuildHash()),
+  },
   plugins: [
     mockApi,
     tailwindcss(),
