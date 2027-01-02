@@ -4,8 +4,9 @@ import { useState, type ReactNode } from 'react'
 import { SearchForm } from '@/components/SearchForm'
 import { statusOptions } from '@/constants/enums'
 import type { RolePageQuery } from '@/types/role'
+import { useUserOptions } from '@/hooks/useUserOptions'
 
-const labels = { name: '角色名称', code: '角色编码', status: '状态' }
+const labels = { name: '角色名称', code: '角色编码', owner_id: '所属用户', status: '状态' }
 type Field = keyof typeof labels
 const fields = Object.keys(labels) as Field[]
 
@@ -20,6 +21,7 @@ export function RoleFilters({ tools, input, onSearch, autoSearch = false }: Prop
   const [form] = Form.useForm<RolePageQuery>()
   const [visible, setVisible] = useState(fields)
   const [keyword, setKeyword] = useState('')
+  const users = useUserOptions()
   const values = Form.useWatch([], form) as RolePageQuery | undefined
   const dirty = visible.some(key => String(values?.[key] ?? '') !== String(input?.[key] ?? ''))
   const matches = fields.filter(key => labels[key].includes(keyword.trim()))
@@ -73,6 +75,12 @@ export function RoleFilters({ tools, input, onSearch, autoSearch = false }: Prop
             onClear={submitSelection} />
         </Form.Item>
       ))}
+      {visible.includes('owner_id') && (
+        <Form.Item name="owner_id" noStyle preserve={false}>
+          <Select size="small" aria-label="所属用户" placeholder="所属用户" allowClear
+            showSearch optionFilterProp="label" options={users} onChange={submitSelection} />
+        </Form.Item>
+      )}
       {visible.includes('status') && (
         <Form.Item name="status" noStyle preserve={false}>
           <Select aria-label="状态" placeholder="状态" allowClear options={statusOptions} onChange={submitSelection} />

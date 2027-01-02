@@ -1,5 +1,5 @@
 import type { MenuType } from '@/types/menu'
-import type { Founder, Status } from '@/constants/enums'
+import type { Status } from '@/constants/enums'
 
 export interface UserPageQuery {
   nickname?: string
@@ -60,7 +60,7 @@ export interface UserMenu {
   sort: number
 }
 
-/** roles 为角色编码。 */
+/** roles 为角色编码。parent_id 为 0 的是根用户。 */
 export interface User {
   id: string
   nickname: string
@@ -71,6 +71,8 @@ export interface User {
   menus: UserMenu[]
   permission_codes: string[]
   status: Status
-  founder: Founder
+  parent_id: string
+  level: number
+  path: string
   created_at: string
 }

@@ -30,11 +30,11 @@ export function roleColumns(
       render: (code: string) => <EllipsisTooltip>{code}</EllipsisTooltip>,
     },
     {
-      title: "描述",
-      dataIndex: 'description',
-      key: 'description',
+      title: "所属用户",
+      dataIndex: ['owner', 'nickname'],
+      key: 'owner',
       ellipsis: { showTitle: false },
-      render: (description: string) => <EllipsisTooltip>{description}</EllipsisTooltip>,
+      render: (_, record) => <EllipsisTooltip>{record.owner?.nickname}</EllipsisTooltip>,
     },
     {
       title: "状态",
@@ -49,6 +49,13 @@ export function roleColumns(
           />
         </Permission>
       ),
+    },
+    {
+      title: "描述",
+      dataIndex: 'description',
+      key: 'description',
+      ellipsis: { showTitle: false },
+      render: (description: string) => <EllipsisTooltip>{description}</EllipsisTooltip>,
     },
     {
       title: "创建时间",

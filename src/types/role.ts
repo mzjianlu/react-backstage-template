@@ -4,6 +4,7 @@ import type { Founder, Status } from '@/constants/enums'
 export interface RolePageQuery {
   name?: string
   code?: string
+  owner_id?: string
   status?: Status
 }
 
@@ -40,6 +41,12 @@ export interface RoleMenuRequest {
   menu_ids: string[]
 }
 
+export interface RoleOwner {
+  id: string
+  nickname: string
+  phone: string
+}
+
 export interface Role {
   id: string
   name: string
@@ -49,5 +56,7 @@ export interface Role {
   status: Status
   /** 系统默认。1 为内置角色，不能编辑、改菜单、禁用或删除。 */
   builtin: Founder
+  owner_id: string
+  owner: RoleOwner
   created_at: string
 }

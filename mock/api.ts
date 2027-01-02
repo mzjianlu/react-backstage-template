@@ -3,7 +3,7 @@ import { englishLetterPattern } from "@/constants/regex";
 import { Founder } from "@/constants/enums/founder";
 import { UploadType } from "@/constants/enums/upload";
 import { MenuType, type Menu } from "@/types/menu";
-import type { Role, RolePageQuery } from "@/types/role";
+import type { Role, RoleOwner, RolePageQuery } from "@/types/role";
 import type { User, UserPageQuery } from "@/types/user";
 import type { LoginLog, LoginLogPageQuery } from "@/types/loginLog";
 import type { OperationLog, OperationLogPageQuery } from "@/types/operationLog";
@@ -42,16 +42,16 @@ function flatten(tree: Menu[]): Menu[] {
 }
 
 const permissions: Record<string, string[]> = {
-  "user:get": ["POST /user/page"],
-  "user:create": ["POST /user"],
-  "user:update": ["PUT /user", "POST /user/disable", "POST /user/enable", "PUT /user/profile"],
+  "user:get": ["POST /user/page", "GET /user/selector", "GET /role/selector"],
+  "user:create": ["POST /user", "GET /role/selector"],
+  "user:update": ["PUT /user", "POST /user/disable", "POST /user/enable", "PUT /user/profile", "GET /role/selector"],
   "user:delete": ["DELETE /user", "DELETE /user/bulk"],
-  "role:get": ["POST /role/page", "GET /role/selector"],
+  "role:get": ["POST /role/page", "GET /role/selector", "GET /user/selector"],
   "role:create": ["POST /role"],
   "role:update": ["PUT /role", "POST /role/disable", "POST /role/enable", "PUT /role/menu"],
   "role:delete": ["DELETE /role", "DELETE /role/bulk"],
-  "loginLog:get": ["POST /loginLog/page"],
-  "operationLog:get": ["POST /operationLog/page"],
+  "loginLog:get": ["POST /loginLog/page", "GET /user/selector"],
+  "operationLog:get": ["POST /operationLog/page", "GET /user/selector"],
 };
 
 const operationModules: Record<string, string> = {
@@ -87,6 +87,8 @@ const roles: Role[] = [
     description: "拥有系统全部菜单与操作权限",
     status: 1,
     builtin: Founder.Yes,
+    owner_id: "0",
+    owner: { id: "", nickname: "", phone: "" },
     created_at: daysAgo(90, 9, 0),
     menus,
   },
@@ -97,6 +99,8 @@ const roles: Role[] = [
     description: "只读查看用户与角色列表",
     status: 1,
     builtin: Founder.No,
+    owner_id: "0",
+    owner: { id: "", nickname: "", phone: "" },
     created_at: daysAgo(85, 10, 15),
     menus: selectedMenus([
       "system",
@@ -114,6 +118,8 @@ const roles: Role[] = [
     description: "负责日常账号新增与状态维护",
     status: 1,
     builtin: Founder.No,
+    owner_id: "0",
+    owner: { id: "", nickname: "", phone: "" },
     created_at: daysAgo(60, 14, 30),
     menus: selectedMenus([
       "system",
@@ -133,6 +139,8 @@ const roles: Role[] = [
     description: "核查账号与角色授权配置",
     status: 1,
     builtin: Founder.No,
+    owner_id: "0",
+    owner: { id: "", nickname: "", phone: "" },
     created_at: daysAgo(45, 11, 20),
     menus: selectedMenus([
       "system",
@@ -150,6 +158,8 @@ const roles: Role[] = [
     description: "阶段性外包协作角色（已停用）",
     status: 0,
     builtin: Founder.No,
+    owner_id: "0",
+    owner: { id: "", nickname: "", phone: "" },
     created_at: daysAgo(30, 16, 45),
     menus: selectedMenus(["system", "system-users", "system-users-get"]),
   },
@@ -198,22 +208,39 @@ function account(
     nickname,
     role_ids,
     avatar: "",
-    founder: Founder.No,
+    parent_id: "0",
+    level: 1,
+    path: "/1/",
     status,
     created_at,
   };
 }
 
+function attachChild(user: Account, parent: Account) {
+  pathNo += 1;
+  user.parent_id = parent.id;
+  user.level = parent.level + 1;
+  user.path = `${parent.path}${pathNo}/`;
+  return user;
+}
+
 const users: Account[] = [];
+let pathNo = 1;
 function initialize(phone: string, nickname: string) {
   const founder = account(phone, nickname, [adminId], daysAgo(90, 9, 0));
-  founder.founder = Founder.Yes;
+  founder.parent_id = "0";
+  founder.level = 1;
+  founder.path = "/1/";
   users.push(founder);
+  for (const role of roles) role.owner_id = founder.id;
 
   const usedPhones = new Set([phone]);
   if (!usedPhones.has("13800000002")) {
     users.push(
-      account("13800000002", "只读用户", [readerId], daysAgo(85, 10, 30)),
+      attachChild(
+        account("13800000002", "只读用户", [readerId], daysAgo(85, 10, 30)),
+        founder,
+      ),
     );
     usedPhones.add("13800000002");
   }
@@ -236,12 +263,15 @@ function initialize(phone: string, nickname: string) {
               : [readerId, auditorId];
     const status = seq % 6 === 0 ? 0 : 1;
     users.push(
-      account(
-        samplePhone,
-        name,
-        roleIds,
-        daysAgo(80 - idx * 3, 9 + (idx % 9), (idx * 7) % 60),
-        status,
+      attachChild(
+        account(
+          samplePhone,
+          name,
+          roleIds,
+          daysAgo(80 - idx * 3, 9 + (idx % 9), (idx * 7) % 60),
+          status,
+        ),
+        founder,
       ),
     );
   });
@@ -254,8 +284,30 @@ function founderDto({ id, nickname, phone, avatar }: Account) {
   return { id, nickname, phone, extra: avatar ? { avatar } : {} };
 }
 
+function roleOwner(ownerId: string): RoleOwner {
+  const user = users.find((item) => item.id === ownerId);
+  return user
+    ? { id: user.id, nickname: user.nickname, phone: user.phone }
+    : { id: "", nickname: "", phone: "" };
+}
+
 function roleDto(role: Role): Role {
-  return { ...role, menus: flatten(role.menus) };
+  return { ...role, menus: flatten(role.menus), owner: roleOwner(role.owner_id) };
+}
+
+function assignableMenus(user: Account): Menu[] {
+  const ids = new Set(
+    roles
+      .filter((role) => user.role_ids.includes(role.id) && role.status)
+      .flatMap((role) => flatten(role.menus).map((menu) => menu.id)),
+  );
+  const filterTree = (tree: Menu[]): Menu[] =>
+    tree.flatMap((item) => {
+      const children = item.children ? filterTree(item.children) : undefined;
+      if (!ids.has(item.id) && !children?.length) return [];
+      return [{ ...item, children }];
+    });
+  return filterTree(menus);
 }
 
 function userDto(user: Account): User {
@@ -331,9 +383,11 @@ function writeLoginLog(
   status: LoginStatus,
   message: string,
 ) {
-  if (!account) return;
+  const user = users.find((item) => item.phone === account);
+  if (!user) return;
   loginLogs.unshift({
     id: nextId(),
+    owner_id: user.id,
     account,
     ip: "127.0.0.1",
     location: "",
@@ -351,7 +405,7 @@ function writeOperationLog(
 ) {
   operationLogs.unshift({
     id: nextId(),
-    operator_id: operator.id,
+    owner_id: operator.id,
     nickname: operator.nickname,
     module,
     ip: "127.0.0.1",
@@ -394,7 +448,7 @@ export async function handle(req: Request) {
   }
   const fail = (message: string, status = 200) => reply(null, message, status);
   const body = req.body && route !== "POST /file/chunk" ? await req.json() : {};
-  const founder = users.find((u) => u.founder);
+  const founder = users.find((u) => u.parent_id === "0");
   if (route === "GET /init/status") return reply(founder ? Founder.Yes : Founder.No);
   if (route === "POST /init") {
     if (founder) return fail("已完成初始化");
@@ -428,7 +482,7 @@ export async function handle(req: Request) {
     return reply();
   }
   if (route === "GET /user/current") return reply(userDto(current));
-  if (route === "GET /menu/tree") return reply(menus);
+  if (route === "GET /menu/tree") return reply(assignableMenus(current));
   if (route === "PUT /user/password") {
     if (!body.old_password) return fail("请输入旧密码");
     if (body.new_password !== body.confirm_password)
@@ -437,10 +491,13 @@ export async function handle(req: Request) {
     return reply();
   }
 
-  const required = Object.keys(permissions).find((code) =>
+  const required = Object.keys(permissions).filter((code) =>
     permissions[code].includes(route),
   );
-  if (required && !userDto(current).permission_codes.includes(required))
+  if (
+    required.length &&
+    !required.some((code) => userDto(current).permission_codes.includes(code))
+  )
     return fail("无权访问", 403);
 
   if (req.method === "GET" && url.pathname.startsWith("/file/chunk/")) {
@@ -524,31 +581,31 @@ export async function handle(req: Request) {
           users
             .filter(
               (u) =>
+                u.path.startsWith(current.path) &&
                 u.nickname.includes(q.nickname ?? "") &&
                 u.phone.includes(q.phone ?? "") &&
                 (q.status == null || q.status === u.status) &&
                 (!q.roles?.length ||
                   q.roles.some((id) => u.role_ids.includes(id))),
             )
-            .map(userDto),
+            .map((u) => ({ ...userDto(u), extra: {}, menus: [], permission_codes: [] })),
           body,
         ),
       );
     }
     case "POST /operationLog/page": {
       const q: OperationLogPageQuery = body.input ?? {};
-      const scoped =
-        current.founder === Founder.Yes
-          ? operationLogs
-          : operationLogs.filter((item) => item.operator_id === current.id);
+      const scopeIds = new Set(
+        users
+          .filter((user) => user.path.startsWith(current.path))
+          .map((user) => user.id),
+      );
       return reply(
         page(
-          scoped.filter(
+          operationLogs.filter(
             (item) =>
-              item.nickname.includes(q.nickname ?? "") &&
-              item.module.includes(q.module ?? "") &&
-              item.ip.includes(q.ip ?? "") &&
-              (q.status == null || q.status === item.status),
+              scopeIds.has(item.owner_id) &&
+              (!q.owner_id || item.owner_id === q.owner_id),
           ),
           body,
         ),
@@ -556,13 +613,17 @@ export async function handle(req: Request) {
     }
     case "POST /loginLog/page": {
       const q: LoginLogPageQuery = body.input ?? {};
+      const scopeIds = new Set(
+        users
+          .filter((user) => user.path.startsWith(current.path))
+          .map((user) => user.id),
+      );
       return reply(
         page(
           loginLogs.filter(
             (item) =>
-              item.account.includes(q.account ?? "") &&
-              item.ip.includes(q.ip ?? "") &&
-              (q.status == null || q.status === item.status),
+              scopeIds.has(item.owner_id) &&
+              (!q.owner_id || item.owner_id === q.owner_id),
           ),
           body,
         ),
@@ -570,13 +631,20 @@ export async function handle(req: Request) {
     }
     case "POST /role/page": {
       const q: RolePageQuery = body.input ?? {};
+      const ownerIds = new Set(
+        users
+          .filter((user) => user.path.startsWith(current.path))
+          .map((user) => user.id),
+      );
       return reply(
         page(
           roles
             .filter(
               (r) =>
+                ownerIds.has(r.owner_id) &&
                 r.name.includes(q.name ?? "") &&
                 r.code.includes(q.code ?? "") &&
+                (!q.owner_id || r.owner_id === q.owner_id) &&
                 (q.status == null || q.status === r.status),
             )
             .map(roleDto),
@@ -587,8 +655,15 @@ export async function handle(req: Request) {
     case "GET /role/selector":
       return reply(
         roles
-          .filter((r) => r.status)
+          .filter((r) => r.status && r.owner_id === current.id)
           .map((r) => ({ value: r.id, label: r.name })),
+      );
+    case "GET /user/selector":
+      return reply(
+        users
+          .filter((u) => u.path.startsWith(current.path) && u.status)
+          .sort((a, b) => b.created_at.localeCompare(a.created_at))
+          .map((u) => ({ value: u.id, label: u.nickname })),
       );
     case "PUT /user/profile":
     case "POST /user": {
@@ -604,33 +679,40 @@ export async function handle(req: Request) {
         }
         return reply(userDto(current));
       }
-      const user = account(body.phone, body.nickname, body.roles ?? []);
+      const user = attachChild(
+        account(body.phone, body.nickname, body.roles ?? []),
+        current,
+      );
       users.unshift(user);
       return reply(userDto(user));
     }
     case "PUT /user": {
       const user = users.find((u) => u.id === body.id);
-      if (!user || user === current || user.founder === Founder.Yes) return fail("不能修改此用户");
-      if (users.some((u) => u.phone === body.phone && u.id !== user.id))
-        return fail("手机号已存在");
+      if (!user) return fail("用户不存在");
+      if (current.parent_id !== "0" && !user.path.startsWith(current.path))
+        return fail("用户不存在");
+      if (user.parent_id === "0" && user.id !== current.id)
+        return fail("不能编辑根用户");
+      if (user.phone !== body.phone) return fail("手机号已存在");
       user.nickname = body.nickname;
-      user.phone = body.phone;
       user.role_ids = body.roles ?? [];
-      return reply();
+      return reply(userDto(user));
     }
     case "POST /user/disable":
     case "POST /user/enable": {
       const user = users.find((u) => u.id === body.id);
       if (!user) return fail("用户不存在");
-      if (route === "POST /user/disable" && user.founder === Founder.Yes)
-        return fail("不能禁用创始人");
+      if (current.parent_id !== "0" && !user.path.startsWith(current.path))
+        return fail("用户不存在");
+      if (route === "POST /user/disable" && user.parent_id === "0")
+        return fail("不能禁用根用户");
       user.status = route === "POST /user/enable" ? 1 : 0;
       return reply();
     }
     case "POST /role": {
       if (!englishLetterPattern.test(body.code ?? ""))
         return fail("角色编码必须是英文");
-      if (roles.some((r) => r.code === body.code))
+      if (roles.some((r) => r.code === body.code && r.owner_id === current.id))
         return fail("角色编码已存在");
       const role: Role = {
         id: nextId(),
@@ -639,6 +721,8 @@ export async function handle(req: Request) {
         description: body.description ?? "",
         status: 1,
         builtin: Founder.No,
+        owner_id: current.id,
+        owner: { id: current.id, nickname: current.nickname, phone: current.phone },
         created_at: formatDateTime(new Date()),
         menus: [],
       };
@@ -673,12 +757,25 @@ export async function handle(req: Request) {
       const ids: string[] = body.ids ?? [body.id];
       const deletingRole = route.startsWith("DELETE /role");
       if (
-        (deletingRole
+        deletingRole
           ? roles.some((role) => ids.includes(role.id) && role.builtin === Founder.Yes)
-          : ids.includes(current.id)) ||
-        (!deletingRole && founder && ids.includes(founder.id))
+          : founder && ids.includes(founder.id)
       )
-        return fail("不能删除该项");
+        return fail(deletingRole ? "不能删除该项" : "不能删除根用户");
+      if (!deletingRole) {
+        for (const id of ids) {
+          const user = users.find((item) => item.id === id);
+          if (!user) return fail("用户不存在");
+          if (current.parent_id !== "0" && !user.path.startsWith(current.path))
+            return fail("用户不存在");
+          if (
+            users.some(
+              (item) => item.parent_id === id && !ids.includes(item.id),
+            )
+          )
+            return fail("请先删除下级用户");
+        }
+      }
       const list = deletingRole ? roles : users;
       for (const id of ids) {
         const index = list.findIndex((item) => item.id === id);

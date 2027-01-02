@@ -1,15 +1,12 @@
 import type { OperationStatus } from '@/constants/enums'
 
 export interface OperationLogPageQuery {
-  nickname?: string
-  module?: string
-  ip?: string
-  status?: OperationStatus
+  owner_id?: string
 }
 
 export interface OperationLog {
   id: string
-  operator_id: string
+  owner_id: string
   nickname: string
   module: string
   ip: string

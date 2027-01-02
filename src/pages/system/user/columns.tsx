@@ -2,7 +2,7 @@ import { EllipsisTooltip } from '@/components/EllipsisTooltip'
 import { EmptyText } from '@/components/EmptyText'
 import { Permission } from '@/components/Permission'
 import { StatusSwitch } from '@/components/PageTable'
-import { Founder, Status, statusText } from '@/constants/enums'
+import { Status, statusText } from '@/constants/enums'
 import { Space } from 'antd'
 import type { TableColumnsType } from 'antd'
 import type { User } from '@/types/user'
@@ -39,7 +39,7 @@ export function userColumns(
         <Permission code="user:update" fallback={statusText(status)}>
           <StatusSwitch
             value={status}
-            disabled={record.founder === Founder.Yes}
+            disabled={record.parent_id === '0'}
             onChange={(next) => onSwitch(record.id, next)}
           />
         </Permission>

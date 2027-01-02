@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { PageTable } from '@/components/PageTable'
 import { UserFilters } from './components/UserFilters'
-import { Founder, Status } from '@/constants/enums'
+import { Status } from '@/constants/enums'
 import { useMessage } from '@/hooks/useMessage'
 import { disableUser, enableUser, getUserPage } from '@/services/user'
 import { readApiError } from '@/types/http'
@@ -44,7 +44,7 @@ export default function UserPage() {
       refresh={refresh}
       rowSelection={{
         getCheckboxProps: (record) => ({
-          disabled: record.founder === Founder.Yes,
+          disabled: record.parent_id === '0',
         }),
       }}
       batchActions={({ selectedRowKeys, onCleanSelected }) => (

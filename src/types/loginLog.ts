@@ -1,13 +1,12 @@
 import type { LoginStatus } from '@/constants/enums'
 
 export interface LoginLogPageQuery {
-  account?: string
-  ip?: string
-  status?: LoginStatus
+  owner_id?: string
 }
 
 export interface LoginLog {
   id: string
+  owner_id: string
   account: string
   ip: string
   location: string

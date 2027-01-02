@@ -1,6 +1,5 @@
 import { App, Button } from 'antd'
 import { Permission } from '@/components/Permission'
-import { Founder } from '@/constants/enums'
 import { useMessage } from '@/hooks/useMessage'
 import { bulkDeleteUser, deleteUser } from '@/services/user'
 import { readApiError } from '@/types/http'
@@ -17,7 +16,7 @@ export function UserDeleteOperation({ user, onDeleted }: { user: User; onDeleted
         type="link"
         danger
         className="p-0"
-        disabled={user.founder === Founder.Yes}
+        disabled={user.parent_id === '0'}
         onClick={() => {
           modal.confirm({
             title: "删除用户",

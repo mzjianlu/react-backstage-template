@@ -1,5 +1,6 @@
 import { del, get, post, put } from '@/utils/request'
 import type { Page, PageRequest } from '@/types/http'
+import type { Option } from '@/types/base'
 import type {
   UserPageQuery,
   UserCreateRequest,
@@ -16,6 +17,11 @@ import type {
 /** 获取用户分页。 */
 export function getUserPage(data: PageRequest<UserPageQuery>) {
   return post<Page<User>>('/user/page', data)
+}
+
+/** 获取当前用户及下级中启用用户的选择器列表。 */
+export function getUserSelector() {
+  return get<Option[]>('/user/selector')
 }
 
 /** 创建用户。 */
@@ -35,7 +41,7 @@ export function bulkDeleteUser(data: UserBulkDeleteRequest) {
 
 /** 更新用户。 */
 export function updateUser(data: UserUpdateRequest) {
-  return put<null>('/user', data)
+  return put<User>('/user', data)
 }
 
 /** 禁用用户。 */

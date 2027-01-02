@@ -2,16 +2,12 @@ import { FilterOutlined, PlusOutlined, SearchOutlined, UndoOutlined } from '@ant
 import { Badge, Button, Checkbox, Form, Input, Popover, Select, Tooltip } from 'antd'
 import { useState, type ReactNode } from 'react'
 import { SearchForm } from '@/components/SearchForm'
-import { LoginStatus, loginStatusText } from '@/constants/enums'
+import { useUserOptions } from '@/hooks/useUserOptions'
 import type { LoginLogPageQuery } from '@/types/loginLog'
 
-const labels = { account: '登录人', ip: '登录IP', status: '登录状态' }
+const labels = { owner_id: '登录人' }
 type Field = keyof typeof labels
 const fields = Object.keys(labels) as Field[]
-const statusOptions = [
-  { value: LoginStatus.Success, label: loginStatusText(LoginStatus.Success) },
-  { value: LoginStatus.Failed, label: loginStatusText(LoginStatus.Failed) },
-]
 
 interface Props {
   autoSearch?: boolean
@@ -24,6 +20,7 @@ export function LoginLogFilters({ tools, input, onSearch, autoSearch = false }: 
   const [form] = Form.useForm<LoginLogPageQuery>()
   const [visible, setVisible] = useState(fields)
   const [keyword, setKeyword] = useState('')
+  const users = useUserOptions()
   const values = Form.useWatch([], form) as LoginLogPageQuery | undefined
   const dirty = visible.some(key => String(values?.[key] ?? '') !== String(input?.[key] ?? ''))
   const matches = fields.filter(key => labels[key].includes(keyword.trim()))
@@ -66,20 +63,10 @@ export function LoginLogFilters({ tools, input, onSearch, autoSearch = false }: 
   return (
     <SearchForm compactForm={form} title="登录日志" tools={tools} onSearch={onSearch}>
       <FilterOutlined aria-hidden className="mx-1" />
-      {(['account', 'ip'] as const).map(key => visible.includes(key) && (
-        <Form.Item key={key} name={key} noStyle preserve={false}>
-          <Input aria-label={labels[key]} placeholder={labels[key]} allowClear suffix={<SearchOutlined />}
-            onBlur={() => { if (autoSearch && dirty) form.submit() }}
-            onPressEnter={event => {
-              event.preventDefault()
-              form.submit()
-            }}
-            onClear={submitSelection} />
-        </Form.Item>
-      ))}
-      {visible.includes('status') && (
-        <Form.Item name="status" noStyle preserve={false}>
-          <Select aria-label="登录状态" placeholder="登录状态" allowClear options={statusOptions} onChange={submitSelection} />
+      {visible.includes('owner_id') && (
+        <Form.Item name="owner_id" noStyle preserve={false}>
+          <Select size="small" aria-label="登录人" placeholder="登录人" allowClear
+            showSearch optionFilterProp="label" options={users} onChange={submitSelection} />
         </Form.Item>
       )}
       <Popover trigger="click" placement="bottomLeft" content={picker}

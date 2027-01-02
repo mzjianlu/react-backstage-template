@@ -1,7 +1,6 @@
 import { Button, Form, Input, Modal, Select } from 'antd'
 import { useEffect, useState } from 'react'
 import { Permission } from '@/components/Permission'
-import { Founder } from '@/constants/enums'
 import { chinesePhonePattern } from '@/constants/regex'
 import { useMessage } from '@/hooks/useMessage'
 import { useRoleOptions } from '../useRoleOptions'
@@ -50,7 +49,7 @@ export function UserEditOperation({ user, onUpdated }: { user: User; onUpdated: 
   return (
     <>
       <Permission code="user:update">
-        <Button type="link" className="p-0" disabled={user.founder === Founder.Yes} onClick={() => setOpen(true)}>
+        <Button type="link" className="p-0" disabled={user.parent_id === '0'} onClick={() => setOpen(true)}>
           {"编辑"}
         </Button>
       </Permission>
@@ -85,7 +84,7 @@ export function UserEditOperation({ user, onUpdated }: { user: User; onUpdated: 
               { pattern: chinesePhonePattern, message: "手机号格式不正确" },
             ]}
           >
-            <Input placeholder={"请输入"} maxLength={11} allowClear />
+            <Input placeholder={"请输入"} maxLength={11} disabled />
           </Form.Item>
           <Form.Item name="roles" label={"角色"}>
             <Select
